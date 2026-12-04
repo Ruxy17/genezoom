@@ -98,7 +98,12 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
 /* viagem */
 #v-trip{overflow-y:auto;overflow-x:hidden}
 #v-trip .stage{position:sticky;top:0;height:100%}
-#v-trip .track{position:absolute;top:0;left:0;right:0}
+#v-trip .track{position:absolute;top:0;left:0;right:0;pointer-events:none}
+.stage3{position:absolute;inset:0;background:radial-gradient(ellipse at 60% 45%,#16224d 0%,#0b1230 35%,#070b17 75%);cursor:grab}
+.labels3{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lab3{position:absolute;left:0;top:0;font:600 12.5px Inter;color:var(--ink);background:#070b17c8;border:1px solid #2a3866;padding:3px 9px;border-radius:999px;white-space:nowrap;margin:-12px 0 0 10px;opacity:0}
+.lab3::before{content:"";position:absolute;left:-10px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px #070b17}
+.lab3.letter{background:none;border:0;font:700 16px Sora;margin:-11px 0 0 -6px;padding:0;text-shadow:0 1px 4px #000}.lab3.letter::before{display:none}
 .tcard{position:absolute;left:max(4vw,16px);bottom:7vh;width:min(460px,calc(100% - 32px));background:#0d1326e8;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .tcard .k{font-size:12.5px;color:var(--mute);margin-bottom:4px}
 .tcard h2{font-size:26px;margin:0 0 8px}
@@ -164,8 +169,8 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
  </section>
 
  <section class="view" id="v-trip" aria-label="Percurso: do ADN à proteína">
-  <div class="stage"><canvas class="full" id="c3" aria-hidden="true"></canvas>
-   <div class="tcard" id="tcard" aria-live="polite"></div>
+  <div class="stage"><div class="stage3"></div><div class="labels3" aria-hidden="true"></div>
+   <div class="tcard" id="tcard" aria-live="polite"><div class="k">A preparar a viagem em 3D…</div></div>
    <div class="rail" id="rail"></div>
   </div>
   <div class="track" id="track"></div>
@@ -473,51 +478,12 @@ c2.addEventListener('click',e=>{const[px,py]=rel2(e),L=Bv.labels.find(h=>px>h.x0
 function expB(c){const tot=LEN.reduce((s,v)=>s+v,0);Bv.exp=c;Bv.tk=.6/.4*(tot-LEN[c])/LEN[c]}
 function selB(g){Bv.sel=g;if(Bv.exp!==g.c)expB(g.c);openPanel(g)}
 
-/* ---------- C: percurso do ADN à proteína ---------- */
-const ST=[
- ['Célula','Quase todas as células do corpo guardam o genoma completo dentro do núcleo. Os glóbulos vermelhos maduros são uma exceção: não têm núcleo.'],
- ['Núcleo','Com <span class="num">cerca de 6 µm</span> de diâmetro, guarda perto de <span class="num">2 metros de ADN</span>. Cada cromossoma ocupa a sua própria zona: o território cromossómico.'],
- ['Cromossoma','Antes de a célula se dividir, o ADN condensa-se. O cromossoma 1, o maior, tem <span class="num">~249 milhões</span> de pares de bases. As bandas claras e escuras são as bandas G, vistas ao microscópio com o corante Giemsa.'],
- ['Cromatina','O ADN enrola-se à volta de proteínas chamadas histonas. Cada “conta” é um nucleossoma, com <span class="num">147 pares de bases</span> enrolados.'],
- ['Dupla hélice','Duas cadeias unidas por pares de bases: A com T, C com G. Dá uma volta completa a cada <span class="num">~10,5 pares</span>.'],
- ['Gene','Um gene é um troço de ADN com instruções. É copiado para ARN; os intrões são cortados e os exões juntam-se no ARN mensageiro.'],
- ['Proteína','O ribossoma lê o ARN mensageiro de três em três letras (codões) e junta aminoácidos. A cadeia dobra-se e ganha forma e função.<br><a class="btn" style="margin-top:12px;display:inline-flex;align-items:center;text-decoration:none" href="#">Explorar o mapa dos cromossomas →</a><p class="note" style="margin-top:10px">Próximos percursos: Mutações e Hereditariedade (em preparação).</p>']];
-const c3=$('#c3'),vt=$('#v-trip'),tcard=$('#tcard'),rail=$('#rail');
-$('#track').style.height=(ST.length*100+60)+'vh';
-rail.innerHTML=ST.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('');
-rail.querySelectorAll('button').forEach(b=>b.onclick=()=>vt.scrollTo({top:b.dataset.i*vt.clientHeight,behavior:reduce?'auto':'smooth'}));
-let curSt=-1;
-function drawC(){const[x,W,H]=fit(c3);x.clearRect(0,0,W,H);const p=Math.min(ST.length-1,vt.scrollTop/vt.clientHeight),tm=reduce?0:performance.now()/1000,narrow=W<760;
- const i0=Math.floor(p);for(const i of[i0,i0+1]){if(i>=ST.length)continue;const u=p-i;if(u<=-1||u>=1)continue;
-  x.save();x.globalAlpha=Math.max(0,1-Math.abs(u));x.translate(narrow?W/2:W*.58,narrow?H*.32:H*.47);const s=Math.pow(7,u);x.scale(s,s);STG[i](x,Math.min(W,H)*(narrow?.3:.36),tm);x.restore()}
- const si=Math.round(p);if(si!==curSt){curSt=si;tcard.innerHTML=`<div class="k">Percurso: do ADN à proteína · ${si+1} de ${ST.length}${si===0?' · desce para continuar':''}</div><h2>${ST[si][0]}</h2><p>${ST[si][1]}</p>`;rail.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===si))}}
-function blob(x,r,n,amp,ph){x.beginPath();for(let i=0;i<=64;i++){const a=i/64*Math.PI*2,rr=r*(1+amp*Math.sin(a*n+ph)+amp*.5*Math.cos(a*(n+2)-ph));x[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath()}
-const TERR=['#3be3d0','#ff5c9f','#ffc75a','#7aa2ff','#b78cff','#6be38a','#ff8a5c'];
-const STG=[
- (x,R,t)=>{blob(x,R,3,.04,t*.3);x.fillStyle='#132046';x.fill();x.strokeStyle='#7aa2ff88';x.lineWidth=3;x.stroke();
-  for(let i=0;i<7;i++){const a=i*.9+1,d=R*.65;x.save();x.translate(Math.cos(a)*d,Math.sin(a)*d);x.rotate(a);x.beginPath();x.ellipse(0,0,R*.12,R*.045,0,0,7);x.fillStyle='#ffc75a55';x.fill();x.restore()}
-  x.beginPath();x.arc(0,0,R/7,0,7);x.fillStyle='#2a3f86';x.fill();x.strokeStyle=CY;x.lineWidth=1.5;x.stroke()},
- (x,R,t)=>{x.beginPath();x.arc(0,0,R,0,7);x.fillStyle='#16224d';x.fill();x.lineWidth=3;x.strokeStyle=CY;x.stroke();x.beginPath();x.arc(0,0,R*1.03,0,7);x.lineWidth=1;x.stroke();
-  for(let i=0;i<40;i++){const a=i/40*Math.PI*2;x.fillStyle='#070b17';x.beginPath();x.arc(Math.cos(a)*R*1.015,Math.sin(a)*R*1.015,2.5,0,7);x.fill()}
-  for(let k=0;k<23;k++){const a=k*2.39,d=R*(.25+.55*((k*37)%23)/23),ox=Math.cos(a)*d,oy=Math.sin(a)*d;x.strokeStyle=TERR[k%7]+'bb';x.lineWidth=1.6;x.beginPath();
-   for(let j=0;j<40;j++){const q=j/40*Math.PI*6+k,rr=R*.09*(.5+.5*Math.sin(q*1.3+t*.4));x[j?'lineTo':'moveTo'](ox+Math.cos(q)*rr,oy+Math.sin(q*.9)*rr)}x.stroke()}},
- (x,R,t)=>{const L=R*1.8,T=R*.24;for(const sd of[-1,1]){x.save();x.rotate(Math.PI/2+sd*.05);x.translate(0,sd*T*.48);drawChr(x,0,-L/2,L,T,false);x.restore()}},
- (x,R,t)=>{x.strokeStyle='#e6ecfb';x.lineWidth=2;x.beginPath();for(let i=-R*1.4;i<=R*1.4;i+=4){const y=Math.sin(i/R*3+t*.5)*R*.35;x[i>-R*1.4?'lineTo':'moveTo'](i,y)}x.stroke();
-  for(let k=-6;k<=6;k++){const i=k*R*.2,y=Math.sin(i/R*3+t*.5)*R*.35;x.save();x.translate(i,y);x.fillStyle='#8296d8';x.beginPath();x.ellipse(0,0,R*.075,R*.06,0,0,7);x.fill();x.strokeStyle=CY;x.lineWidth=2.5;x.beginPath();x.ellipse(0,0,R*.085,R*.03,.5,0,7);x.stroke();x.restore()}},
- (x,R,t)=>{const P='ATCGGCTAAGTCCGATTACG',col={A:'#ff5c9f',T:'#ffc75a',C:'#3be3d0',G:'#7aa2ff'},cp={A:'T',T:'A',C:'G',G:'C'};const L=R*2.4,n=48,amp=R*.34,Y=(i,o)=>Math.sin(i/10.5*Math.PI*2+t*.8+o)*amp,X=i=>-L/2+i/(n-1)*L;
-  const back=(o,front)=>{x.lineWidth=front?7:5;x.strokeStyle=front?'#e8ecf8':'#4a5680';for(let i=0;i<n-1;i++){const z=Math.cos((i+.5)/10.5*Math.PI*2+t*.8+o);if((z>0)!==front)continue;x.beginPath();x.moveTo(X(i),Y(i,o));x.lineTo(X(i+1),Y(i+1,o));x.stroke()}};
-  back(0,false);back(Math.PI,false);x.lineCap='round';
-  for(let i=0;i<n;i++){const b=P[i%P.length],y1=Y(i,0),y2=Y(i,Math.PI);x.lineWidth=4;x.strokeStyle=col[b];x.beginPath();x.moveTo(X(i),y1);x.lineTo(X(i),(y1+y2)/2);x.stroke();x.strokeStyle=col[cp[b]];x.beginPath();x.moveTo(X(i),(y1+y2)/2);x.lineTo(X(i),y2);x.stroke()}
-  back(0,true);back(Math.PI,true);x.lineCap='butt';
-  x.font='600 14px Inter';x.textAlign='center';[['A','T',-70],['C','G',70]].forEach(([a,b,dx])=>{x.fillStyle=col[a];x.fillText(a,dx-14,R*.66);x.fillStyle=MUTE;x.fillText('–',dx,R*.66);x.fillStyle=col[b];x.fillText(b,dx+14,R*.66)})},
- (x,R,t)=>{const L=R*2.2,ex=[[0,.12],[.3,.42],[.7,.86]];x.strokeStyle=MUTE;x.lineWidth=3;x.beginPath();x.moveTo(-L/2,-R*.25);x.lineTo(L/2,-R*.25);x.stroke();
-  ex.forEach(([a,b])=>{x.fillStyle=CY;x.fillRect(-L/2+a*L,-R*.25-14,(b-a)*L,28)});x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='center';x.fillText('exão',-L/2+.06*L,-R*.25-22);x.fillText('intrão',-L/2+.21*L,-R*.25-12);
-  const k=(Math.sin(t*.8)+1)/2,tot=ex.reduce((s,[a,b])=>s+b-a,0)*L;let cx=-tot/2;ex.forEach(([a,b])=>{const w=(b-a)*L,src=-L/2+a*L;x.fillStyle=MG;x.fillRect(src+(cx-src)*k,R*.25-12,w,24);cx+=w});
-  x.fillStyle=MUTE;x.fillText('ARN mensageiro',0,R*.25+38);x.fillText('ADN',-L/2-26,-R*.25+4)},
- (x,R,t)=>{x.strokeStyle=MG;x.lineWidth=3;x.beginPath();x.moveTo(-R*1.3,R*.3);x.lineTo(R*1.3,R*.3);x.stroke();const rx=((t*30)%(R*1.6))-R*.6;
-  x.fillStyle='#8296d8';x.beginPath();x.ellipse(rx,R*.2,R*.22,R*.14,0,0,7);x.fill();x.fillStyle='#b6c4ee';x.beginPath();x.ellipse(rx,R*.42,R*.26,R*.12,0,0,7);x.fill();
-  for(let i=0;i<34;i++){const q=i/34,a=q*Math.PI*5,px=rx-R*.05-q*R*.6+Math.cos(a)*R*.12*q,py=R*.05-q*R*.75+Math.sin(a)*R*.12*q;x.fillStyle=TERR[i%7];x.beginPath();x.arc(px,py,5,0,7);x.fill()}
-  x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='center';x.fillText('ribossoma',rx,R*.62);x.fillText('ARN mensageiro',R*1.05,R*.3+20)}];
+/* ---------- C: percurso 3D (carregado só quando é aberto) ---------- */
+let tripP=null;
+const loadJS=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.appendChild(e)});
+function ensureTrip(){if(tripP)return tripP;
+ tripP=(window.THREE?Promise.resolve():loadJS('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')).then(()=>loadJS('js/percurso.js')).then(()=>GZTrip.init($('#v-trip')))
+  .catch(e=>{console.error(e);tripP=null;$('#tcard').innerHTML='<p>Não foi possível carregar a visualização 3D. Verifica a ligação e recarrega a página.</p>'});return tripP}
 
 /* ---------- temas ---------- */
 $('#tg').innerHTML=THEMES.map((t,i)=>`<button class="card" data-i="${i}"><h3>${esc(t.t)}</h3><p>${esc(t.d)}</p><div class="gs">${esc(t.g.join(' · '))} →</div></button>`).join('');
@@ -530,7 +496,7 @@ function show(v){view=v;for(const id of['map','circ','trip','temas','sobre'])$('
  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(v!=='map'&&v!=='circ'&&PSEL)closePanel();if(v==='circ'&&PSEL&&!Bv.sel)closePanel();if(v==='map'&&PSEL&&!A.sel)closePanel()}
 function route(){if(!M)return;const h=decodeURIComponent(location.hash.slice(1));
- if(h==='circular')return show('circ');if(h==='percurso')return show('trip');if(h==='temas')return show('temas');if(h==='sobre')return show('sobre');
+ if(h==='circular')return show('circ');if(h==='percurso'){show('trip');ensureTrip();return}if(h==='temas')return show('temas');if(h==='sobre')return show('sobre');
  show('map');
  if(h.startsWith('gene-')&&SYM.has(h.slice(5))){const g=SYM.get(h.slice(5));if(!g.pc&&!showNC)$('#ncb').click();if(THEME&&!THEME.g.includes(g.n))THEME=null;flyTo(g);openPanel(g);return}
  const ci=CH.indexOf(h.slice(4));if(h.startsWith('chr-')&&ci>=0){if(PSEL)closePanel();if(!(A.mode==='c'&&A.c===ci)){if(A.mode==='c'&&A.t>.5){leave();setTimeout(()=>enter(ci),reduce?0:450)}else enter(ci)}return}
@@ -555,7 +521,7 @@ q.addEventListener('keydown',e=>{if(e.key==='Enter'&&sl[si]){e.preventDefault();
  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sl.length){e.preventDefault();si=(si+(e.key==='ArrowDown'?1:sl.length-1))%sl.length;sug.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===si))}});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))sug.hidden=true});
 
-function loop(){try{if(view==='map')drawA();else if(view==='circ')drawB();else if(view==='trip')drawC()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+function loop(){try{if(view==='map')drawA();else if(view==='circ')drawB();else if(view==='trip'&&window.GZTrip)GZTrip.frame()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 
 (async()=>{try{
  const[m,t]=await Promise.all([fetch('data/meta.json').then(r=>r.json()),fetch('data/genes.tsv').then(r=>r.text())]);M=m;
@@ -566,6 +532,7 @@ function loop(){try{if(view==='map')drawA();else if(view==='circ')drawB();else i
  for(let c=0;c<24;c++){ALL[c].sort((a,b)=>a.s-b.s);PC[c].sort((a,b)=>a.s-b.s)}rebuild();
  let mg=0,mc=0;for(let c=0;c<24;c++){const n=Math.ceil(LEN[c]/2e6),bins=Array.from({length:n},()=>[0,0]);for(const g of PC[c]){const i=Math.min(n-1,Math.floor(g.s/2e6));bins[i][0]++;bins[i][1]+=g.cv}
   bins.forEach(v=>{mg=Math.max(mg,v[0]);mc=Math.max(mc,v[1])});Bv.bins[c]=bins}Bv.maxG=mg;Bv.maxC=mc;
+ window.GZ={M,LEN,CEN,CH,STAIN};
  $('#load').remove();route();loop();
 }catch(e){console.error(e);$('#load').textContent='Não foi possível carregar os dados do genoma. Recarrega a página.'}})();
 }
