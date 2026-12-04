@@ -2,131 +2,219 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GeneZoom</title>
+<meta name="description" content="Explora o genoma humano: do cromossoma ao gene, com zoom contínuo. Plataforma educativa em português.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Schibsted+Grotesk:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: curioso e rigoroso, como uma boa aula de laboratório para quem tem 14 anos.
-   IDEA: um cariograma de bandas G impresso, onde se pode entrar em cada cromossoma.
-   PICTURE: os 24 cromossomas reais (GRCh38) alinhados pelo centrómero; o gene escolhido brilha como uma sonda FISH.
-   COLOUR and TYPE: violeta Giemsa sobre branco; tinta escura; acento verde-fluorescente da sonda. Schibsted Grotesk + Atkinson Hyperlegible.
-   LAYOUT: cariograma no topo, cromossoma em detalhe com zoom, painel do gene ao lado; pesquisa, temas e curiosidades depois. */
-:root{color-scheme:light dark;
---bg:light-dark(#fbf9fc,#151019);--ink:light-dark(#1d1424,#f1eaf5);--mute:light-dark(#655a6d,#b3a6bb);
---card:light-dark(#ffffff,#1f1825);--line:light-dark(#e6dcea,#352a3d);
---g:light-dark(#5b2a74,#c79ddb);--gsoft:light-dark(#efe4f4,#2c2034);--probe:light-dark(#2f9e00,#a6f35a);--glow:light-dark(#b9ff6b,#a6f35a);
---s0:light-dark(#fbf7fc,#efe6f3);--s25:light-dark(#dcc6e6,#cdb2da);--s50:light-dark(#b68ac9,#a77dbb);--s75:light-dark(#844f9d,#7c4c94);--s100:light-dark(#4a1d61,#4d2463);--acen:light-dark(#d9709b,#c85f8a);--gvar:light-dark(#9c8aa7,#7d6b88)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: laboratório calmo e preciso, curioso; pouco texto, muito gesto.
+   IDEA: microscopia de fluorescência / cariótipo espectral: corantes acesos sobre fundo escuro.
+   PICTURE: o genoma desenhado em canvas, que se amplia do cariótipo até ao gene; vista circular e viagem de escala como alternativas.
+   COLOUR and TYPE: noite #070b17, azul DAPI nas bandas, ciano para genes, magenta para clínica, âmbar para ligações; Sora + Inter.
+   LAYOUT: barra fina em cima; a cena ocupa o resto; a ficha do gene desliza da direita (de baixo, no telemóvel). */
+:root{color-scheme:dark;--bg:#070b17;--bg2:#0d1326;--bg3:#16204a;--line:#1f2a4a;--ink:#e8ecf8;--mute:#a3aed0;--cy:#3be3d0;--mg:#ff5c9f;--am:#ffc75a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Schibsted Grotesk",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(24px,3vw,32px);font-weight:800}h3{font-size:20px;font-weight:600}
-a{color:var(--g)}button,input{font:inherit;color:inherit}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--g);color:#fff;padding-bottom:0}.top a{color:#fff}
-.top .lead{max-width:62ch;margin:10px 0 0;opacity:.92}
-.hdr{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between}
-.srch{position:relative;flex:1 1 320px;max-width:460px}
-.srch input{width:100%;min-height:48px;border-radius:24px;border:0;padding:0 18px;font-size:16px;background:#fff;color:#1d1424}
-.srch input:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
-.res{position:absolute;z-index:5;top:54px;left:0;right:0;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 12px 40px #0004;max-height:60vh;overflow:auto;display:none}
-.res.on{display:block}.res button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 16px;cursor:pointer;min-height:44px}
-.res button:hover,.res button:focus-visible{background:var(--gsoft);outline:none}.res small{color:var(--mute)}
-.kary{margin-top:28px;background:var(--bg);border-radius:18px 18px 0 0;padding:18px 12px 8px}
-.fig{position:relative}.kfig{height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.kary .hint{color:var(--mute);font-size:14px;margin:4px 8px 0}
-svg text{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--ink)}
-.chr{cursor:pointer}.chr:hover .lbl,.chr.sel .lbl{fill:var(--g);font-weight:700}
-.chr:focus-visible{outline:none}.chr:focus-visible rect.hit{stroke:var(--g);stroke-width:2}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:28px;align-items:start}
-@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--g);background:transparent;color:var(--g);cursor:pointer;font-weight:700}
-.btn:hover{background:var(--gsoft)}.btn:focus-visible{outline:3px solid var(--g);outline-offset:2px}.btn.solid{background:var(--g);color:var(--bg)}
-.loc{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;white-space:nowrap}
-.ofig{height:96px}.dfig{height:250px;touch-action:none;cursor:grab;border-radius:12px;background:var(--card);border:1px solid var(--line)}
-.gene{cursor:pointer}.gene:hover .gb{fill:var(--g)}.gene.sel .gb{fill:var(--probe)}
-.list{margin-top:18px;border-top:1px solid var(--line);max-height:420px;overflow:auto}
-.list button{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 4px;cursor:pointer;min-height:44px;align-items:baseline}
-.list button:hover,.list button:focus-visible{background:var(--gsoft);outline:none}.list b{font-family:"Schibsted Grotesk",sans-serif}
-.list .d{color:var(--mute);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list .p{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-.note{color:var(--mute);font-size:14px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;position:sticky;top:16px}
-@media(max-width:1000px){.panel{position:static}}
-.panel h2{font-size:34px}.panel .sub{color:var(--mute);margin:4px 0 14px}
-.panel section{border-top:1px solid var(--line);padding:12px 0}.panel h3{font-size:16px;margin-bottom:6px}
-.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:12px;background:var(--gsoft);color:var(--g);font-weight:700;margin:0 4px 4px 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
-.chip:hover,.chip:focus-visible{border-color:var(--g);color:var(--g);outline:none}
-.bar{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:15px;margin:4px 0}
-.bar i{display:block;height:8px;border-radius:4px;background:var(--s50);margin-top:3px}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cur{background:var(--gsoft);border-left:4px solid var(--g);padding:10px 12px;border-radius:0 10px 10px 0;margin:8px 0}
-.cur .draft{font-size:12px;color:var(--mute);display:block;margin-top:6px}
-.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px}
-.empty{color:var(--mute);padding:18px 0}
-.themes{background:var(--gsoft)}
-.tgrid,.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
-.tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;cursor:pointer;min-height:44px}
-.tcard:hover,.tcard:focus-visible{border-color:var(--g);outline:none}.tcard p{margin:6px 0 0;color:var(--mute);font-size:15px}
-.big{font-family:"Schibsted Grotesk",sans-serif;font-weight:800;font-size:clamp(34px,5vw,46px);color:var(--g);line-height:1}
-.ccard p{margin:8px 0 0;font-size:15px}.ccard small{color:var(--mute);display:block;margin-top:6px}
-footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-@media(max-width:600px){.list button{grid-template-columns:6em minmax(0,1fr)}.list .p{display:none}.kfig{height:420px}}
-@media(prefers-reduced-motion:no-preference){.probe{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+a{color:var(--cy)}button,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+header{height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:30}
+.logo{font:700 19px Sora,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--ink);text-decoration:none}
+.logo i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--cy),#1b6f8a 70%);box-shadow:0 0 14px #3be3d088}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;font:500 14px Inter,sans-serif;color:var(--mute);text-decoration:none;border:1px solid transparent;border-radius:999px;padding:9px 14px;white-space:nowrap}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--line);background:var(--bg2)}
+nav a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.srch{margin-left:auto;position:relative;flex:0 1 260px}
+.srch input{font-size:16px;width:100%;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:42px}
+.sug{position:absolute;right:0;top:48px;width:min(340px,92vw);background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;z-index:40;box-shadow:0 12px 40px #0008}
+.sug button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 14px;cursor:pointer;min-height:44px}
+.sug button:hover,.sug button.on{background:var(--bg3)}.sug small{color:var(--mute);display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug p{margin:0;padding:12px 14px;color:var(--mute)}
+main{position:relative;height:calc(100% - 60px)}
+.view{position:absolute;inset:0;display:none}.view.on{display:block}
+canvas.full{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+.btn{font:500 14px Inter;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:42px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#3a4a80}.btn.ic{width:42px;padding:0;font-size:20px}.btn.on{border-color:var(--cy);color:var(--cy)}
+/* mapa */
+.chrbar{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:2px;padding:0 12px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line);background:#0a0f20}
+.chrbar span{flex:none;color:var(--mute);font-size:13px;margin-right:8px;white-space:nowrap}
+.chrbar button{min-width:34px;height:34px;border-radius:8px;border:1px solid transparent;background:none;color:var(--mute);cursor:pointer;font:600 13px Inter;flex:none}
+.chrbar button:hover{color:var(--ink);background:var(--bg2)}.chrbar button.on{color:var(--bg);background:var(--cy)}
+#mapwrap{position:absolute;inset:46px 0 0 0}
+.cap{position:absolute;left:18px;top:14px;max-width:560px;color:var(--mute);font-size:14px;pointer-events:none;transition:opacity .3s}
+.cap h1{color:var(--ink);font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+.tools{position:absolute;left:14px;bottom:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.tools>*{pointer-events:auto}
+.lvl{font-size:13px;color:var(--mute);margin-left:4px;font-variant-numeric:tabular-nums}.lvl b{color:var(--cy);font-weight:600}
+.legend{position:absolute;right:16px;bottom:70px;font-size:12px;color:var(--mute);display:flex;gap:14px;pointer-events:none;transition:right .35s}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tip{position:absolute;pointer-events:none;background:#0d1326f2;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;white-space:nowrap;z-index:5}
+.glist{position:absolute;left:14px;bottom:66px;width:min(380px,calc(100% - 28px));max-height:50%;overflow:auto;background:#0d1326f4;border:1px solid var(--line);border-radius:14px;padding:6px;display:none}
+.glist.on{display:block}
+.glist button{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px;cursor:pointer;min-height:40px}
+.glist button:hover{background:var(--bg3)}.glist b{font-family:Sora;font-size:13.5px}.glist span{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glist p{margin:6px 8px;color:var(--mute);font-size:13px}
+/* painel */
+.panel{position:absolute;top:12px;right:12px;bottom:12px;width:min(380px,calc(100% - 24px));background:#0d1326f2;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;overflow:auto;transform:translateX(110%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:20}
+.panel.on{transform:none}
+.panel .where{color:var(--mute);font-size:13px;padding-right:44px}
+.panel h2{font:700 34px/1.05 Sora,sans-serif;margin:4px 0 2px;color:var(--cy);overflow-wrap:anywhere}
+.panel .nm{margin:0 0 10px}
+.panel section{border-top:1px solid var(--line);padding:12px 0}
+.panel h3{font:600 14px Inter;color:var(--mute);margin-bottom:6px}
+.panel p{margin:0 0 6px}
+.x{position:absolute;right:10px;top:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--bg3);color:var(--ink)}
+.cur{background:#132a3a;border-radius:10px;padding:12px 14px;margin:6px 0 12px;font-size:14.5px}
+.cur small{display:block;color:var(--mute);margin-top:6px;font-size:12px}
+.theme{background:#2a1838;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{font:600 13px Inter;background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer;min-height:36px}
+.chips button:hover{border-color:var(--cy)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 6em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bar i{display:block;height:6px;border-radius:3px;background:var(--cy);margin-top:4px;opacity:.8}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.clin{color:var(--mg);font-weight:600}
+.note{font-size:12.5px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+/* páginas com texto */
+.page{overflow:auto}
+.page .in{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 80px}
+.page h1{font-size:clamp(30px,4.5vw,46px);margin-bottom:10px}
+.page h2{font-size:clamp(22px,3vw,30px);margin:48px 0 8px}
+.page .lead{color:var(--mute);max-width:64ch;font-size:16.5px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;min-height:44px}
+button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
+.card h3{font-size:18px;margin-bottom:6px}.card p{margin:0;color:var(--mute);font-size:14.5px}
+.card .gs{margin-top:10px;font:600 12.5px Inter;color:var(--cy)}
+.big{font:700 clamp(30px,4vw,40px)/1 Sora,sans-serif;color:var(--am)}
+.card small{display:block;color:var(--mute);margin-top:8px;font-size:12.5px}
+.prose{max-width:72ch;color:#cfd6ec}.prose p{margin:0 0 12px}
+/* viagem */
+#v-trip{overflow-y:auto;overflow-x:hidden}
+#v-trip .stage{position:sticky;top:0;height:100%}
+#v-trip .track{position:absolute;top:0;left:0;right:0}
+.tcard{position:absolute;left:max(4vw,16px);bottom:7vh;width:min(460px,calc(100% - 32px));background:#0d1326e8;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.tcard .k{font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.tcard h2{font-size:26px;margin:0 0 8px}
+.tcard p{margin:0;color:#d3d9ee}.tcard .num{color:var(--am);font-weight:600}
+.rail{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px}
+.rail button{font:500 13px Inter;color:var(--mute);background:none;border:0;text-align:right;cursor:pointer;padding:6px 4px;min-height:34px}
+.rail button.on{color:var(--ink)}.rail button.on::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cy);margin-left:8px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:50;background:var(--bg)}
+.sr{position:absolute;left:-9999px}
+@media(max-width:760px){
+ header{height:104px;flex-wrap:wrap;align-content:center;gap:6px 8px;padding:6px 10px}main{height:calc(100% - 104px)}nav{order:3;flex:1 1 100%}nav a{padding:7px 11px}
+ .srch{flex:1 1 120px}.sug{top:46px}
+ .cap{display:none}.legend{display:none}.rail{display:none}
+ .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:60%;transform:translateY(110%)}
+}
+
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
 </style>
 </head>
 <body>
-<header class="band top"><div class="wrap">
- <div class="hdr">
-  <div><h1>GeneZoom</h1>
-  <p class="lead">O genoma humano, cromossoma a cromossoma. Escolhe um cromossoma, aproxima-te de uma banda e abre um gene para ver o que faz, onde se expressa e com que doenças se relaciona.</p></div>
-  <div class="srch"><label for="q" class="note" style="color:#fff;opacity:.85">Pesquisa um gene ou um tema</label>
-   <input id="q" type="search" autocomplete="off" placeholder="ex.: BRCA1, p53, cor dos olhos…" aria-controls="res">
-   <div class="res" id="res" role="listbox"></div></div>
+<header>
+ <a class="logo" href="#"><i></i><span>GeneZoom</span></a>
+ <nav aria-label="Secções">
+  <a href="#" data-v="map">Explorar</a>
+  <a href="#circular" data-v="circ">Genoma circular</a>
+  <a href="#percurso" data-v="trip">Percursos</a>
+  <a href="#temas" data-v="temas">Temas</a>
+  <a href="#sobre" data-v="sobre" class="opt">Sobre</a>
+ </nav>
+ <div class="srch">
+  <label for="q" class="sr">Procurar um gene ou um tema</label>
+  <input id="q" type="search" placeholder="Gene ou tema (ex.: BRCA1, olhos)" autocomplete="off" aria-controls="sug">
+  <div class="sug" id="sug" hidden></div>
  </div>
- <div class="kary"><div class="fig kfig"><svg id="ks" role="img" aria-label="Cariograma humano com 24 cromossomas"></svg></div>
- <p class="hint" id="khint">A carregar dados do genoma…</p></div>
-</div></header>
+</header>
+<main>
+ <div class="load" id="load">A carregar o genoma…</div>
 
-<main class="band"><div class="wrap grid">
- <div>
-  <h2 id="ct">Cromossoma 17</h2>
-  <div class="ctl"><button class="btn" id="zin">Aproximar</button><button class="btn" id="zout">Afastar</button><button class="btn" id="zall">Ver cromossoma inteiro</button><span class="loc" id="loc"></span></div>
-  <div class="fig ofig"><svg id="os" aria-label="Cromossoma inteiro com bandas; clica numa banda para aproximar"></svg></div>
-  <div class="fig dfig"><svg id="ds" aria-label="Região ampliada com genes"></svg></div>
-  <p class="note">Clica numa banda para aproximar. Arrasta a região ampliada para te deslocares. Os genes aparecem como barras; clica num para abrir a ficha.</p>
-  <h3 id="lt" style="margin-top:18px"></h3>
-  <div class="list" id="gl"></div>
- </div>
- <aside class="panel" id="gp"><p class="empty">Escolhe um gene no mapa, na lista ou na pesquisa.</p></aside>
-</div></main>
+ <section class="view" id="v-map" aria-label="Mapa do genoma">
+  <div class="chrbar" id="chrbar"><span>Cromossoma</span></div>
+  <div id="mapwrap">
+   <canvas class="full" id="c1" tabindex="0" aria-label="Mapa do genoma. Usa as setas para percorrer e as teclas + e − para aproximar."></canvas>
+   <div class="cap" id="cap1"><h1>O genoma humano, do cromossoma ao gene</h1>Escolhe um cromossoma e aproxima-te com a roda do rato, com dois dedos ou com os botões + e −. Ao aproximares, vão aparecendo as bandas e depois cada gene. Clica num gene para abrir a ficha.</div>
+   <div class="tools">
+    <button class="btn" id="back1" hidden>← Todos os cromossomas</button>
+    <button class="btn ic" id="zin" aria-label="Aproximar">+</button>
+    <button class="btn ic" id="zout" aria-label="Afastar">−</button>
+    <button class="btn" id="listb" hidden aria-expanded="false" aria-controls="glist">Lista de genes</button>
+    <button class="btn" id="ncb" aria-pressed="false">Mostrar genes não codificantes</button>
+    <span class="lvl" id="lvl1" aria-live="polite"></span>
+   </div>
+   <div class="glist" id="glist"></div>
+   <div class="legend" id="leg1"><span><i style="background:var(--cy)"></i>gene codificante</span><span><i style="background:#8d97b8"></i>não codificante</span><span><i style="background:var(--mg)"></i>com variantes patogénicas no ClinVar</span></div>
+   <div class="tip" id="tip1"></div>
+  </div>
+ </section>
 
-<section class="band themes"><div class="wrap">
- <h2>Começa por um tema</h2>
- <p class="note">Cada tema leva-te aos genes envolvidos, no sítio exato onde estão no genoma.</p>
- <div class="tgrid" id="tg"></div>
-</div></section>
+ <section class="view" id="v-circ" aria-label="Genoma circular">
+  <canvas class="full" id="c2" aria-label="Genoma em círculo com densidade de genes e variantes clínicas"></canvas>
+  <div class="cap" id="cap2"><h1>O genoma em círculo</h1>Os 24 cromossomas lado a lado, com a densidade de genes por fora e as variantes clínicas por dentro. Clica num cromossoma para o abrir e num gene para ver com que outros genes trabalha.</div>
+  <div class="legend" id="leg2"><span><i style="background:var(--cy)"></i>genes codificantes (por 2 Mb)</span><span><i style="background:var(--mg)"></i>variantes patogénicas (ClinVar)</span><span><i style="background:var(--am)"></i>genes parceiros (WikiPathways)</span></div>
+  <div class="tip" id="tip2"></div>
+ </section>
 
-<section class="band"><div class="wrap">
- <h2>Quanto do nosso ADN partilhamos?</h2>
- <p class="note">Estes números dependem de como se compara: letra a letra, só nas regiões alinháveis, ou gene a gene. Por isso cada um vem com a fonte.</p>
- <div class="cgrid" id="cg"></div>
-</div></section>
+ <section class="view" id="v-trip" aria-label="Percurso: do ADN à proteína">
+  <div class="stage"><canvas class="full" id="c3" aria-hidden="true"></canvas>
+   <div class="tcard" id="tcard" aria-live="polite"></div>
+   <div class="rail" id="rail"></div>
+  </div>
+  <div class="track" id="track"></div>
+ </section>
 
-<footer class="band"><div class="wrap">
- <p><b>Fontes dos dados.</b> Bandas citogenéticas e coordenadas de genes: genoma de referência GRCh38, <a href="https://www.ensembl.org">Ensembl</a> 110. Expressão por tecido: <a href="https://gtexportal.org">GTEx</a> v8 (mediana de TPM). Variantes clínicas: <a href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a> (dezembro de 2024), apenas variantes patogénicas ou provavelmente patogénicas com revisão por vários submissores sem conflito, painel de peritos ou guideline. Interações: vias de sinalização da <a href="https://www.wikipathways.org">WikiPathways</a>. Função da proteína e rede de interações ao vivo: <a href="https://www.uniprot.org">UniProt</a> e <a href="https://string-db.org">STRING</a>. Ficheiros pré-processados pelo projeto <a href="https://github.com/eweitz/ideogram">Ideogram.js</a> (licença MIT).</p>
- <p>Este site é educativo. Não serve para interpretar resultados de testes genéticos; para isso, fala com um médico geneticista ou um aconselhador genético.</p>
-</div></footer>
+ <section class="view page" id="v-temas" aria-label="Temas">
+  <div class="in">
+   <h1>Começa por um tema</h1>
+   <p class="lead">Cada tema leva-te ao sítio exato do genoma onde estão os genes envolvidos.</p>
+   <div class="grid" id="tg"></div>
+   <h2>Quanto do nosso ADN partilhamos?</h2>
+   <p class="lead">Estes números dependem de como se compara: letra a letra, só nas regiões que se conseguem alinhar, ou gene a gene. Por isso cada um vem com a fonte.</p>
+   <div class="grid" id="cg"></div>
+   <h2>Percursos guiados</h2>
+   <div class="grid">
+    <a class="card" href="#percurso" style="text-decoration:none;color:inherit"><h3>Do ADN à proteína</h3><p>Uma viagem em sete escalas, da célula até à proteína.</p><div class="gs">Começar →</div></a>
+    <div class="card"><h3>Mutações</h3><p>O que muda quando uma letra muda, e quando não muda nada.</p><div class="gs" style="color:var(--mute)">Em preparação</div></div>
+    <div class="card"><h3>Hereditariedade</h3><p>Dominante, recessiva, ligada ao X: como os genes passam entre gerações.</p><div class="gs" style="color:var(--mute)">Em preparação</div></div>
+   </div>
+  </div>
+ </section>
 
+ <section class="view page" id="v-sobre" aria-label="Sobre">
+  <div class="in prose">
+   <h1>Sobre o GeneZoom</h1>
+   <p class="lead" style="margin-bottom:24px">Uma plataforma educativa em português para explorar o genoma humano, pensada para quem tem 14 anos ou mais.</p>
+   <h2>De onde vêm os dados</h2>
+   <p>Bandas citogenéticas e coordenadas dos genes: genoma de referência GRCh38, <a href="https://www.ensembl.org">Ensembl</a> 110. Expressão por tecido: <a href="https://gtexportal.org">GTEx</a> v8 (mediana de TPM). Variantes clínicas: <a href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a> (dezembro de 2024), só variantes patogénicas ou provavelmente patogénicas com revisão por vários submissores sem conflito, painel de peritos ou guideline. Genes parceiros: vias biológicas da <a href="https://www.wikipathways.org">WikiPathways</a>. Função da proteína ao vivo: <a href="https://www.uniprot.org">UniProt</a>. Rede de interações: <a href="https://string-db.org">STRING</a>. Ficheiros pré-processados pelo projeto <a href="https://github.com/eweitz/ideogram">Ideogram.js</a> (licença MIT).</p>
+   <h2>Aviso</h2>
+   <p>Este site é educativo. Não serve para interpretar resultados de testes genéticos; para isso, fala com um médico geneticista ou um aconselhador genético.</p>
+  </div>
+ </section>
+
+ <aside class="panel" id="panel" aria-label="Ficha do gene"></aside>
+</main>
 <script>
 {
 const $=s=>document.querySelector(s);
+const CH=['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','X','Y'];
+const STAIN={gneg:'#e6ecfb',gpos25:'#b6c4ee',gpos50:'#8296d8',gpos75:'#5266b8',gpos100:'#2c3b8c',acen:'#ff6b95',gvar:'#6f78b4',stalk:'#99a3cc'};
+const CY='#3be3d0',MG='#ff5c9f',AM='#ffc75a',MUTE='#a3aed0',INK='#e8ecf8',NC='#8d97b8';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Math.round(n).toLocaleString('pt-PT');
-const mb=n=>n>=1e6?(n/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' Mb':n>=1e3?(n/1e3).toLocaleString('pt-PT',{maximumFractionDigits:1})+' kb':n+' pb';
+const fbp=b=>b>=1e6?(b/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' Mb':b>=1e3?(b/1e3).toLocaleString('pt-PT',{maximumFractionDigits:1})+' kb':b+' pb';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const CHR=['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','X','Y'];
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const ensg=id=>'ENSG'+String(id).padStart(11,'0');
+
 const TPT={Adipose_Subcutaneous:'Tecido adiposo subcutâneo',Adipose_Visceral_Omentum:'Tecido adiposo visceral',Adrenal_Gland:'Glândula suprarrenal',Artery_Aorta:'Aorta',Artery_Coronary:'Artéria coronária',Artery_Tibial:'Artéria tibial',Brain_Amygdala:'Cérebro: amígdala',Brain_Anterior_cingulate_cortex_BA24:'Cérebro: córtex cingulado',Brain_Caudate_basal_ganglia:'Cérebro: núcleo caudado',Brain_Cerebellar_Hemisphere:'Cerebelo (hemisfério)',Brain_Cerebellum:'Cerebelo',Brain_Cortex:'Cérebro: córtex',Brain_Frontal_Cortex_BA9:'Cérebro: córtex frontal',Brain_Hippocampus:'Cérebro: hipocampo',Brain_Hypothalamus:'Cérebro: hipotálamo',Brain_Nucleus_accumbens_basal_ganglia:'Cérebro: núcleo accumbens',Brain_Putamen_basal_ganglia:'Cérebro: putâmen',Brain_Spinal_cord_cervical_c1:'Medula espinal',"Brain_Spinal_cord_cervical_c-1":'Medula espinal',Brain_Substantia_nigra:'Cérebro: substância negra',Breast_Mammary_Tissue:'Tecido mamário','Cells_EBV-transformed_lymphocytes':'Linfócitos (linha celular)',Cells_Cultured_fibroblasts:'Fibroblastos em cultura',Colon_Sigmoid:'Cólon sigmoide',Colon_Transverse:'Cólon transverso',Esophagus_Gastroesophageal_Junction:'Junção esófago-gástrica',Esophagus_Mucosa:'Esófago: mucosa',Esophagus_Muscularis:'Esófago: músculo',Heart_Atrial_Appendage:'Coração: aurícula',Heart_Left_Ventricle:'Coração: ventrículo esquerdo',Kidney_Cortex:'Rim',Liver:'Fígado',Lung:'Pulmão',Minor_Salivary_Gland:'Glândula salivar',Muscle_Skeletal:'Músculo esquelético',Nerve_Tibial:'Nervo tibial',Ovary:'Ovário',Pancreas:'Pâncreas',Pituitary:'Hipófise',Prostate:'Próstata',Skin_Not_Sun_Exposed_Suprapubic:'Pele (sem sol)',Skin_Sun_Exposed_Lower_leg:'Pele (exposta ao sol)',Small_Intestine_Terminal_Ileum:'Intestino delgado',Spleen:'Baço',Stomach:'Estômago',Testis:'Testículo',Thyroid:'Tiroide',Uterus:'Útero',Vagina:'Vagina',Whole_Blood:'Sangue'};
 
 /* Textos curados: rascunhos para revisão científica */
@@ -146,8 +234,7 @@ FMR1:'Produz a proteína FMRP, que regula a tradução de outras proteínas nas 
 APOE:'Produz a apolipoproteína E, que transporta colesterol e outras gorduras. Tem três versões comuns: ε2, ε3 e ε4. Ter ε4 aumenta o risco de doença de Alzheimer de início tardio, mas não a determina: muitas pessoas com ε4 nunca a desenvolvem.',
 LCT:'Produz a lactase, a enzima que digere o açúcar do leite. Na maioria dos mamíferos, a lactase desliga-se depois do desmame. Em muitos europeus, uma variante no gene vizinho MCM6 (rs4988235) mantém-na ligada na idade adulta: é um exemplo de evolução humana recente ligada à criação de gado.',
 MCM6:'Tem uma função própria na replicação do ADN, mas dentro dele há uma região que controla o gene vizinho LCT. Variantes nessa região, como a rs4988235, mantêm a lactase ativa nos adultos (persistência da lactase).',
-ABO:'Produz uma enzima que acrescenta açúcares às moléculas da superfície dos glóbulos vermelhos. A versão A acrescenta um açúcar, a B acrescenta outro, e a versão O tem uma deleção de uma letra que inativa a enzima. É assim que surgem os grupos sanguíneos A, B, AB e O.'
-};
+ABO:'Produz uma enzima que acrescenta açúcares às moléculas da superfície dos glóbulos vermelhos. A versão A acrescenta um açúcar, a B acrescenta outro, e a versão O tem uma deleção de uma letra que inativa a enzima. É assim que surgem os grupos sanguíneos A, B, AB e O.'};
 const THEMES=[
 {t:'Cor dos olhos',k:'olhos azuis castanhos verdes iris',g:['OCA2','HERC2'],d:'Porque é que há olhos azuis, verdes e castanhos?'},
 {t:'Cabelo ruivo e sardas',k:'ruivo cabelo sardas pele',g:['MC1R'],d:'Um recetor que muda o tipo de melanina.'},
@@ -167,166 +254,320 @@ const CURIO=[
 {n:'≈ 85 %',t:'com o ratinho, nos genes',p:'É a identidade média das regiões que codificam proteínas. Cerca de 80 % dos genes do ratinho têm um único equivalente humano claro.',s:'Mouse Genome Sequencing Consortium, Nature 2002',u:'https://doi.org/10.1038/nature01262'},
 {n:'“60 % banana”?',t:'um mito a desmontar',p:'A frase vem de comparar genes, não ADN: cerca de 60 % dos nossos genes têm um parente reconhecível na banana, mas as sequências são muito diferentes.',s:'Explicação a rever pela autora',u:''}];
 
-let M,G=[],byChr={},bySym={},cur='17',vs=0,ve=0,selG=null;
-const S=k=>k==='gneg'?'--s0':k==='gpos25'?'--s25':k==='gpos50'?'--s50':k==='gpos75'?'--s75':k==='gpos100'?'--s100':k==='acen'?'--acen':k==='gvar'?'--gvar':'--s25';
-const len=c=>{const b=M.bands[c];return b[b.length-1][2]};
-const cen=c=>{const a=M.bands[c].filter(b=>b[3]==='acen');return a.length?(a[0][1]+a[a.length-1][2])/2:0};
-const bandAt=(c,p)=>(M.bands[c].find(b=>p>=b[1]&&p<=b[2])||[''])[0];
-const ensg=id=>'ENSG'+id.padStart(11,'0');
+/* ---------- dados ---------- */
+let M,G=[],SYM=new Map(),LEN=[],CEN=[],ALL=[],BY=[],PC=[],showNC=false;
+// gene: {c (índice), s, e, l, id, n, d, pc, t, cv, dz, pt, pw, sy, dn}
+const band=(c,p)=>{for(const b of M.bands[CH[c]])if(p>=b[1]&&p<b[2])return b[0];return''};
+function rebuild(){for(let c=0;c<24;c++)BY[c]=showNC?ALL[c]:PC[c]}
 
-/* desenhar um cromossoma (vertical ou horizontal) com bandas e centrómero */
-function chromo(c,x,y,pre,w,scale,horiz,from=0,to){
- to=to??len(c);const ce=cen(c),id='cp'+pre+c;
- const P=v=>(Math.max(from,Math.min(to,v))-from)*scale,Q=v=>(v-from)*scale;
- const a0=Q(0),a1=Q(ce),a2=Q(len(c)),r=w/2;
- const rect=(s,e)=>horiz?`<rect x="${x+s}" y="${y}" width="${Math.max(0,e-s)}" height="${w}" rx="${r}"/>`:`<rect x="${x}" y="${y+s}" width="${w}" height="${Math.max(0,e-s)}" rx="${r}"/>`;
- let o=`<clipPath id="${id}">${rect(a0,a1)}${rect(a1,a2)}</clipPath><g clip-path="url(#${id})">`;
- for(const b of M.bands[c]){if(b[2]<from||b[1]>to)continue;const s=P(b[1]),e=P(b[2]);
-  o+=horiz?`<rect x="${x+s}" y="${y}" width="${Math.max(.5,e-s)}" height="${w}" fill="var(${S(b[3])})"/>`:`<rect x="${x}" y="${y+s}" width="${w}" height="${Math.max(.5,e-s)}" fill="var(${S(b[3])})"/>`}
- return o+`</g><g fill="none" stroke="var(--g)" stroke-opacity=".55" stroke-width="1">${rect(a0,a1)}${rect(a1,a2)}</g>`;
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,r.width,r.height]}
+function chrPath(x,a,L,T,cx){const r=T/2,w=Math.min(T*.7,L*.06),p=T*.22,b=a+L;cx=Math.max(a+r+w,Math.min(b-r-w,cx));
+ x.beginPath();x.moveTo(a+r,-r);x.lineTo(cx-w,-r);x.quadraticCurveTo(cx,-r+p*2.2,cx+w,-r);x.lineTo(b-r,-r);x.arc(b-r,0,r,-Math.PI/2,Math.PI/2);
+ x.lineTo(cx+w,r);x.quadraticCurveTo(cx,r-p*2.2,cx-w,r);x.lineTo(a+r,r);x.arc(a+r,0,r,Math.PI/2,Math.PI*1.5);x.closePath()}
+function drawChr(x,c,a,L,T,glow){const s=L/LEN[c];x.save();chrPath(x,a,L,T,a+CEN[c]*s);
+ if(glow){x.shadowColor=CY;x.shadowBlur=18;x.fillStyle='#000';x.fill();x.shadowBlur=0}x.clip();
+ for(const b of M.bands[CH[c]]){x.fillStyle=STAIN[b[3]]||'#888';x.fillRect(a+b[1]*s,-T,Math.max((b[2]-b[1])*s,.6),2*T)}
+ x.restore();x.save();chrPath(x,a,L,T,a+CEN[c]*s);x.strokeStyle='#ffffff30';x.lineWidth=1;x.stroke();x.restore()}
+function drawSeg(x,c,a,L,T,v0,v1){const s=L/(v1-v0);x.save();x.beginPath();x.roundRect(a,-T/2,L,T,v0<=0||v1>=LEN[c]?T/2:6);x.clip();
+ for(const b of M.bands[CH[c]]){if(b[2]<v0||b[1]>v1)continue;x.fillStyle=STAIN[b[3]]||'#888';x.fillRect(a+(b[1]-v0)*s,-T,Math.max((b[2]-b[1])*s,.6),2*T)}x.restore()}
+
+/* ---------- ficha do gene (partilhada) ---------- */
+const panel=$('#panel');let PSEL=null,THEME=null;
+function openPanel(g){PSEL=g;
+ const tis=g.t?g.t.split(';').map(v=>v.split(':')).map(([i,m])=>[M.tissues[+i],+m]):[],mx=tis.length?tis[0][1]:1;
+ const dz=g.dz?g.dz.split(',').map(i=>M.diseases[+i]).filter(Boolean):[],pw=g.pw?g.pw.split(',').map(i=>M.pathways[+i]).filter(Boolean):[];
+ const pt=g.pt?g.pt.split(',').filter(s=>SYM.has(s)):[],q=encodeURIComponent(g.n),cv=+g.cv||0;
+ const th=THEME&&THEME.g.includes(g.n)?THEME:null;
+ panel.innerHTML=`<button class="btn ic x" id="px" aria-label="Fechar ficha">×</button>
+ <div class="where">Cromossoma ${esc(CH[g.c])} · banda ${esc(CH[g.c]+band(g.c,g.s))}</div><h2>${esc(g.n)}</h2><p class="nm">${esc(g.d||'sem descrição')}</p>
+ <div class="tags"><span class="tag">${fbp(g.l)}</span><span class="tag">${g.pc?'codifica proteína':'não codificante'}</span>${cv?`<span class="tag" style="color:var(--mg)">relevância clínica</span>`:''}</div>
+ ${th?`<div class="theme"><b>Tema: ${esc(th.t)}</b>${th.g.length>1?`<div class="chips">${th.g.map(s=>`<button data-g="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}</div>`:''}
+ ${CUR[g.n]?`<div class="cur">${esc(CUR[g.n])}<small>Texto educativo em rascunho, a rever.</small></div>`:''}
+ <div class="acts"><button class="btn" id="pmap">Ver no mapa</button><button class="btn" id="pcirc">Ver ligações no círculo</button></div>
+ <section><h3>O que faz a proteína</h3><div id="live"><p class="note">${g.pc?'A consultar a UniProt…':'Este gene não codifica uma proteína.'}</p></div></section>
+ <section><h3>Onde se expressa mais</h3>${tis.length?tis.map(([t,m])=>`<div class="bar"><span>${esc(TPT[t]||String(t).replace(/_/g,' '))}<i style="width:${Math.max(3,m/mx*100)}%"></i></span><span>${m.toLocaleString('pt-PT')} TPM</span></div>`).join('')+'<p class="note">Mediana em amostras de dadores, GTEx v8. TPM: transcritos por milhão.</p>':'<p class="note">Sem dados de expressão no GTEx.</p>'}</section>
+ <section><h3>Com que genes trabalha</h3>${pt.length?`<div class="chips">${pt.map(s=>`<button data-g="${esc(s)}">${esc(s)}</button>`).join('')}</div><p class="note">Clica para viajar até ele. Genes que partilham vias biológicas (WikiPathways).</p>`:'<p class="note">Sem parceiros registados na WikiPathways.</p>'}
+ ${pw.length?`<p class="note">Vias: ${pw.map(p=>`<a href="https://www.wikipathways.org/pathways/${esc(p[0])}" target="_blank" rel="noopener">${esc(p[1])}</a>`).join('; ')}.</p>`:''}</section>
+ <section><h3>Ligação clínica</h3>${cv?`<p><span class="clin">${fmt(cv)} variante${cv===1?'':'s'}</span> patogénica${cv===1?'':'s'} ou provavelmente patogénica${cv===1?'':'s'} no ClinVar, com revisão consistente.</p>${dz.length?`<p class="note">Condições mais citadas (nomes originais): ${dz.map(d=>`<a href="https://monarchinitiative.org/MONDO:${esc(d[0])}" target="_blank" rel="noopener">${esc(d[1])}</a>`).join('; ')}.</p>`:''}`:'<p class="note">Sem variantes patogénicas com revisão consistente no ClinVar. Isto não quer dizer que o gene não tenha importância clínica.</p>'}</section>
+ <section><h3>Saber mais</h3><p class="note" style="margin-bottom:8px">chr${esc(CH[g.c])}:${fmt(g.s)}–${fmt(g.e)} (GRCh38)${g.sy?` · também conhecido como ${esc(g.sy.split(',').join(', '))}`:''}</p>
+ <div class="links"><a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${ensg(g.id)}" target="_blank" rel="noopener">Ensembl</a><a href="https://www.ncbi.nlm.nih.gov/gene/?term=${q}%5Bsym%5D+AND+human%5Borgn%5D" target="_blank" rel="noopener">NCBI Gene</a><a href="https://www.uniprot.org/uniprotkb?query=gene_exact:${q}+AND+organism_id:9606" target="_blank" rel="noopener">UniProt</a><a href="https://gtexportal.org/home/gene/${q}" target="_blank" rel="noopener">GTEx</a><a href="https://www.ncbi.nlm.nih.gov/clinvar/?term=${q}%5Bgene%5D" target="_blank" rel="noopener">ClinVar</a><a href="https://string-db.org/cgi/network?identifiers=${q}&species=9606" target="_blank" rel="noopener">STRING</a></div></section>
+ <p class="note" style="margin-top:8px">Conteúdo educativo. Não serve para interpretar resultados de testes genéticos.</p>`;
+ panel.classList.add('on');panel.scrollTop=0;
+ $('#px').onclick=closePanel;$('#pmap').onclick=()=>go('gene-'+g.n);$('#pcirc').onclick=()=>{location.hash='circular';selB(g)};
+ $('#pmap').hidden=view==='map';$('#pcirc').hidden=view==='circ';
+ panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const t=SYM.get(b.dataset.g);if(view==='circ')selB(t);else go('gene-'+t.n)});
+ if(g.pc)live(g);
 }
-
-const ks=$('#ks');
-function drawK(){
- if(!M)return;const W=ks.clientWidth,H=ks.clientHeight;const two=W<600,per=two?12:24,rows=two?2:1;
- const cw=W/per,w=Math.min(16,cw*.42);let mp=0,mq=0;
- for(const c of CHR){mp=Math.max(mp,cen(c));mq=Math.max(mq,len(c)-cen(c))}
- const rh=H/rows,sc=(rh-34)/(mp+mq);let o='';
- CHR.forEach((c,i)=>{const r=Math.floor(i/per),x=(i%per)*cw+cw/2-w/2,y0=r*rh+6+(mp-cen(c))*sc;
-  const hasSel=selG&&selG.c===c;
-  o+=`<g class="chr${c===cur?' sel':''}" data-c="${c}" tabindex="0" role="button" aria-label="Cromossoma ${c}"><rect class="hit" x="${(i%per)*cw+2}" y="${r*rh}" width="${cw-4}" height="${rh}" fill="transparent" rx="8"/>`+
-  chromo(c,x,y0,'k',w,sc,false)+`<text class="lbl" x="${x+w/2}" y="${r*rh+rh-8}" text-anchor="middle" font-size="13">${c}</text>`+
-  (hasSel?`<circle class="probe" cx="${x+w/2}" cy="${y0+selG.s*sc}" r="${w*.55}" fill="var(--glow)" stroke="var(--probe)" stroke-width="2"/>`:'')+
-  (c===cur?`<rect x="${(i%per)*cw+2}" y="${r*rh+rh-26}" width="${cw-4}" height="3" rx="1.5" fill="var(--g)"/>`:'')+`</g>`});
- ks.innerHTML=o;
-}
-ks.addEventListener('click',e=>{const g=e.target.closest('.chr');if(g)go('chr-'+g.dataset.c)});
-ks.addEventListener('keydown',e=>{const g=e.target.closest('.chr');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go('chr-'+g.dataset.c)}});
-
-const os=$('#os'),ds=$('#ds');
-function drawO(){
- if(!M)return;const W=os.clientWidth,L=len(cur),pad=6,sc=(W-2*pad)/L,w=26,y=20;
- let o=chromo(cur,pad,y,'o',w,sc,true);
- const lab=W>=520;let last=-99;
- for(const b of M.bands[cur]){const m=pad+((b[1]+b[2])/2)*sc;
-  o+=`<rect class="bnd" data-s="${b[1]}" data-e="${b[2]}" x="${pad+b[1]*sc}" y="${y-6}" width="${Math.max(2,(b[2]-b[1])*sc)}" height="${w+12}" fill="transparent" style="cursor:zoom-in"><title>${esc(cur+b[0])}</title></rect>`;
-  if(lab&&m-last>34){o+=`<text x="${m}" y="${y+w+18}" text-anchor="middle" font-size="12" fill="var(--mute)" style="fill:var(--mute)">${esc(b[0])}</text>`;last=m}}
- o+=`<rect x="${pad+vs*sc}" y="${y-8}" width="${Math.max(3,(ve-vs)*sc)}" height="${w+16}" rx="4" fill="var(--g)" fill-opacity=".12" stroke="var(--g)" stroke-width="2" pointer-events="none"/>`;
- if(selG&&selG.c===cur)o+=`<path d="M${pad+selG.s*sc},${y-4} l-6,-10 h12z" fill="var(--probe)"/>`;
- os.innerHTML=o;
-}
-os.addEventListener('click',e=>{const b=e.target.closest('.bnd');if(!b)return;const s=+b.dataset.s,e2=+b.dataset.e,m=(e2-s)*.15;view(s-m,e2+m)});
-
-function inView(){const a=byChr[cur]||[];return a.filter(g=>g.e>=vs&&g.s<=ve)}
-function drawD(){
- if(!M)return;const W=ds.clientWidth,H=ds.clientHeight,pad=10,sc=(W-2*pad)/(ve-vs),X=p=>pad+(p-vs)*sc;
- let o=chromo(cur,pad,14,'d',18,sc,true,vs,ve);
- for(const b of M.bands[cur]){if(b[2]<vs||b[1]>ve)continue;const s=Math.max(X(b[1]),pad),e=Math.min(X(b[2]),W-pad);
-  if(e-s>28)o+=`<text x="${(s+e)/2}" y="50" text-anchor="middle" font-size="12" style="fill:var(--mute)">${esc(cur+b[0])}</text>`}
- const gs=inView().sort((a,b)=>a.s-b.s),lanes=[],lh=22,maxL=Math.floor((H-70)/lh);const showL=gs.length<=220;
- let hidden=0;
- for(const g of gs){const x0=X(g.s),x1=Math.max(x0+2,X(g.e)),lw=showL?g.n.length*7.2+8:0,end=Math.max(x1,x0+lw);
-  let li=lanes.findIndex(v=>v<x0-3);if(li<0){if(lanes.length<maxL){lanes.push(0);li=lanes.length-1}else{hidden++;continue}}
-  lanes[li]=end;const y=64+li*lh,sel=selG===g;
-  o+=`<g class="gene${sel?' sel':''}" data-n="${esc(g.n)}"><rect class="gb" x="${x0}" y="${y}" width="${x1-x0}" height="8" rx="2" fill="${sel?'var(--probe)':'var(--s75)'}"/>`+
-   (showL&&lw?`<text x="${x0}" y="${y+20}" font-size="12">${esc(g.n)}</text>`:'')+`<rect x="${x0}" y="${y-3}" width="${Math.max(10,end-x0)}" height="${lh}" fill="transparent"><title>${esc(g.n+' · '+g.d)}</title></rect></g>`}
- if(!gs.length)o+=`<text x="${W/2}" y="${H/2+20}" text-anchor="middle" style="fill:var(--mute)">Sem genes anotados nesta região</text>`;
- ds.innerHTML=o;
- $('#loc').textContent=`chr${cur}:${fmt(vs+1)}–${fmt(ve)} · ${mb(ve-vs)}`;
- const n=gs.length;$('#lt').textContent=`${fmt(n)} gene${n===1?'':'s'} nesta região`+(hidden?` (${fmt(hidden)} ${hidden===1?'não cabe':'não cabem'} no desenho: aproxima para ${hidden===1?'o':'os'} ver)`:'');
- const lim=400;
- $('#gl').innerHTML=gs.slice(0,lim).map(g=>`<button data-n="${esc(g.n)}"><b>${esc(g.n)}</b><span class="d">${esc(g.d||'sem descrição')}</span><span class="p">${esc(bandAt(cur,g.s))} · ${mb(g.e-g.s)}</span></button>`).join('')+(n>lim?`<p class="note">Mostro os primeiros ${lim}. Aproxima para ver os restantes.</p>`:'');
-}
-ds.addEventListener('click',e=>{if(drag&&drag.moved)return;const g=e.target.closest('.gene');if(g)go('gene-'+g.dataset.n)});
-$('#gl').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('gene-'+b.dataset.n)});
-let drag=null;
-ds.addEventListener('pointerdown',e=>{drag={x:e.clientX,vs,ve,moved:false}});
-window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;if(!drag.moved)return;
- const d=dx/(ds.clientWidth-20)*(drag.ve-drag.vs);let s=drag.vs-d,en=drag.ve-d,L=len(cur);if(s<0){en-=s;s=0}if(en>L){s-=en-L;en=L}vs=s;ve=en;drawO();drawD()});
-window.addEventListener('pointerup',()=>{setTimeout(()=>drag=null,0)});
-function view(s,e){const L=len(cur);s=Math.max(0,s);e=Math.min(L,e);if(e-s<2e4){const m=(s+e)/2;s=Math.max(0,m-1e4);e=Math.min(L,m+1e4)}vs=s;ve=e;drawO();drawD()}
-$('#zin').onclick=()=>{const m=(vs+ve)/2,h=(ve-vs)/4;view(m-h,m+h)};
-$('#zout').onclick=()=>{const m=(vs+ve)/2,h=(ve-vs);view(m-h,m+h)};
-$('#zall').onclick=()=>view(0,len(cur));
-
-async function live(g){
- const box=$('#live');if(!box)return;
+function closePanel(){PSEL=null;panel.classList.remove('on');A.sel=null;Bv.sel=null}
+async function live(g){const box=$('#live');
  try{const r=await fetch(`https://rest.uniprot.org/uniprotkb/search?query=gene_exact:${encodeURIComponent(g.n)}+AND+organism_id:9606+AND+reviewed:true&fields=accession,cc_function&format=json&size=1`);
-  const j=await r.json(),e=j.results&&j.results[0];if(selG!==g)return;
-  const f=e&&e.comments&&e.comments.find(c=>c.commentType==='FUNCTION');
-  box.innerHTML=f?`<p>${esc(f.texts[0].value)}</p><p class="note">Texto original em inglês, UniProt <a href="https://www.uniprot.org/uniprotkb/${esc(e.primaryAccession)}">${esc(e.primaryAccession)}</a>.</p>`:'<p class="note">A UniProt não tem uma descrição revista da função deste gene (pode não codificar proteína).</p>';
- }catch(err){box.innerHTML=`<p class="note">A ligação ao vivo à UniProt funciona no site publicado. Aqui, abre a <a href="https://www.uniprot.org/uniprotkb?query=gene_exact:${encodeURIComponent(g.n)}+AND+organism_id:9606+AND+reviewed:true">ficha na UniProt</a>.</p>`}
-}
-function panel(g){
- const tis=g.t?g.t.split(';').map(x=>x.split(':')).map(([i,m])=>[M.tissues[+i],+m]):[];
- const mx=tis.length?tis[0][1]:1;
- const dz=g.dz?g.dz.split(',').map(i=>M.diseases[+i]):[];
- const pw=g.pw?g.pw.split(',').map(i=>M.pathways[+i]):[];
- const pt=g.pt?g.pt.split(',').filter(s=>bySym[s]):[];
- const q=encodeURIComponent(g.n);
- $('#gp').innerHTML=`<h2>${esc(g.n)}</h2><p class="sub">${esc(g.d||'sem descrição')}</p>
- <span class="tag">Cromossoma ${esc(g.c)}</span><span class="tag">Banda ${esc(g.c+bandAt(g.c,g.s))}</span><span class="tag">${mb(g.e-g.s)}</span>
- ${CUR[g.n]?`<div class="cur">${esc(CUR[g.n])}<span class="draft">Texto educativo em rascunho, a rever.</span></div>`:''}
- <section><h3>Onde está</h3><p class="loc" style="white-space:normal">chr${esc(g.c)}:${fmt(g.s)}–${fmt(g.e)} (GRCh38)<br>Ensembl <a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${ensg(g.id)}">${ensg(g.id)}</a></p>${g.sy?`<p class="note">Também conhecido como ${esc(g.sy.split(',').join(', '))}.</p>`:''}</section>
- <section><h3>O que faz a proteína</h3><div id="live"><p class="note">A consultar a UniProt…</p></div></section>
- <section><h3>Onde se expressa mais</h3>${tis.length?tis.map(([t,m])=>`<div class="bar"><span>${esc(TPT[t]||t.replace(/_/g,' '))}<i style="width:${Math.max(3,m/mx*100)}%"></i></span><span>${m.toLocaleString('pt-PT')} TPM</span></div>`).join('')+'<p class="note">Mediana em amostras de dadores, GTEx v8. TPM: transcritos por milhão.</p>':'<p class="note">Sem dados de expressão no GTEx.</p>'}</section>
- <section><h3>Com quem interage</h3>${pt.length?`<div class="chips">${pt.map(s=>`<button class="chip" data-n="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:'<p class="note">Sem interações registadas na WikiPathways.</p>'}
- ${pw.length?`<p class="note">Vias: ${pw.map(p=>`<a href="https://www.wikipathways.org/pathways/${esc(p[0])}">${esc(p[1])}</a>`).join('; ')}.</p>`:''}<p class="note">Rede completa no <a href="https://string-db.org/cgi/network?identifiers=${q}&species=9606">STRING</a>.</p></section>
- <section><h3>Ligação clínica</h3>${g.cv?`<p><b>${fmt(+g.cv)}</b> variante${+g.cv===1?'':'s'} patogénica${+g.cv===1?'':'s'} ou provavelmente patogénica${+g.cv===1?'':'s'} no ClinVar, com revisão consistente.</p>${dz.length?`<p class="note">Condições mais citadas (nomes originais): ${dz.map(d=>`<a href="https://monarchinitiative.org/MONDO:${esc(d[0])}">${esc(d[1])}</a>`).join('; ')}.</p>`:''}`:'<p class="note">Sem variantes patogénicas com revisão consistente no ClinVar. Isto não quer dizer que o gene não tenha importância clínica.</p>'}</section>
- <section><h3>Saber mais</h3><div class="links"><a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${ensg(g.id)}">Ensembl</a><a href="https://www.ncbi.nlm.nih.gov/gene/?term=${q}%5Bsym%5D+AND+human%5Borgn%5D">NCBI Gene</a><a href="https://www.uniprot.org/uniprotkb?query=gene_exact:${q}+AND+organism_id:9606">UniProt</a><a href="https://gtexportal.org/home/gene/${q}">GTEx</a><a href="https://www.ncbi.nlm.nih.gov/clinvar/?term=${q}%5Bgene%5D">ClinVar</a></div></section>`;
- live(g);
-}
-$('#gp').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)go('gene-'+b.dataset.n)});
+  const j=await r.json(),e=j.results&&j.results[0];if(PSEL!==g)return;const f=e&&e.comments&&e.comments.find(c=>c.commentType==='FUNCTION');
+  box.innerHTML=f?`<p style="font-size:14px">${esc(f.texts[0].value)}</p><p class="note">Texto original em inglês, UniProt <a href="https://www.uniprot.org/uniprotkb/${esc(e.primaryAccession)}" target="_blank" rel="noopener">${esc(e.primaryAccession)}</a>.</p>`:'<p class="note">A UniProt não tem uma descrição revista da função deste gene.</p>'}
+ catch(err){if(PSEL===g)box.innerHTML=`<p class="note">Não foi possível contactar a UniProt. Abre a <a href="https://www.uniprot.org/uniprotkb?query=gene_exact:${encodeURIComponent(g.n)}+AND+organism_id:9606+AND+reviewed:true" target="_blank" rel="noopener">ficha na UniProt</a>.</p>`}}
 
-function setChr(c,keep){cur=c;$('#ct').textContent='Cromossoma '+c;if(!keep)view(0,len(c));drawK()}
-function route(){
- if(!M)return;const h=decodeURIComponent(location.hash.slice(1));
- if(h.startsWith('gene-')&&bySym[h.slice(5)]){const g=bySym[h.slice(5)];selG=g;setChr(g.c,true);const w=Math.max((g.e-g.s)*8,1.5e6);view((g.s+g.e)/2-w/2,(g.s+g.e)/2+w/2);drawK();panel(g)}
- else if(h.startsWith('chr-')&&M.bands[h.slice(4)]){setChr(h.slice(4))}
- else{setChr('17')}
-}
-function go(h){const t='#'+h;if(location.hash===t)route();else location.hash=t;if(h.startsWith('gene-')||h.startsWith('chr-'))$('#ct').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
-window.addEventListener('hashchange',route);
+/* ---------- A: mapa contínuo ---------- */
+const A={mode:'k',t:0,tt:0,c:0,v0:0,v1:1,tc:0,ts:1,q:[],hover:-1,hits:[],sel:null,drag:null,ptr:new Map(),pinch:null,vis:[]};
+const c1=$('#c1'),lvl1=$('#lvl1'),back1=$('#back1'),tip1=$('#tip1'),glist=$('#glist'),listb=$('#listb');
+const MAR=W=>W<700?16:60;
+const nicew=(span,px)=>{const r=span/Math.max(2,Math.floor(px/95)),p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+function DW(W){return W-(PSEL&&W>760?392:0)}
+function kGeo(c,W,H){const cols=W<700?6:12,rows=24/cols,row=Math.floor(c/cols),col=c%cols,cw=(W-30)/cols,top=W<700?16:170,rh=Math.min(320,(H-top-90)/rows-28),L=LEN[c]/LEN[0]*rh*.9,T=Math.min(cw*.3,20),y0=top+row*(rh+28);
+ return{cx:15+cw*(col+.5),cy:y0+L/2,L,T,ang:Math.PI/2,ly:y0+L+17}}
+function detGeo(W){const w=DW(W),m=MAR(W);return{cx:w/2,cy:52,L:w-2*m,T:18,ang:0}}
+function setBar(){document.querySelectorAll('#chrbar button').forEach((b,i)=>b.classList.toggle('on',A.mode==='c'&&i===A.c))}
+function enter(c,then){A.c=c;A.mode='c';A.tt=1;A.v0=0;A.v1=LEN[c];A.tc=LEN[c]/2;A.ts=LEN[c];A.q=then?[then]:[];back1.hidden=false;listb.hidden=false;$('#cap1').style.opacity=0;setBar()}
+function leave(){A.mode='k';A.tt=0;back1.hidden=true;listb.hidden=true;glist.classList.remove('on');$('#cap1').style.opacity=1;setBar()}
+function gview(g){return{c:(g.s+g.e)/2,s:Math.max(g.l*4,80000)}}
+function flyTo(g){A.sel=g;const v=gview(g);
+ if(A.mode==='c'&&A.c===g.c){const cc=(A.v0+A.v1)/2,span=A.v1-A.v0,need=Math.abs(v.c-cc)*2.4;A.q=need>span?[{c:(cc+v.c)/2,s:Math.min(need,LEN[g.c])},v]:[v];return}
+ if(A.mode==='c'&&A.t>.5){leave();setTimeout(()=>enter(g.c,v),reduce?0:520)}else enter(g.c,v)}
+function nice(span){const r=span/7,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function tl(p,st){const d=Math.max(0,-Math.floor(Math.log10(st/1e6)));return(p/1e6).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+' Mb'}
 
-/* pesquisa */
-const qi=$('#q'),rs=$('#res');
-function search(v){
- const n=norm(v.trim());if(n.length<2){rs.classList.remove('on');return}
- const th=THEMES.filter(t=>norm(t.t+' '+t.k).includes(n)).slice(0,4);
- const up=v.trim().toUpperCase(),out=[];const seen=new Set();
- const add=g=>{if(g&&!seen.has(g.n)&&out.length<12){seen.add(g.n);out.push(g)}};
- add(bySym[up]);
- for(const g of G)if(g.sy&&g.sy.toUpperCase().split(',').includes(up))add(g);
- for(const g of G)if(g.n.startsWith(up))add(g);
- if(n.length>=3)for(const g of G)if(g.dn.includes(n))add(g);
- rs.innerHTML=th.map(t=>`<button data-t="${esc(t.t)}"><b>Tema: ${esc(t.t)}</b><br><small>${esc(t.g.join(', '))}</small></button>`).join('')+
-  out.map(g=>`<button data-n="${esc(g.n)}"><b>${esc(g.n)}</b> <small>· cromossoma ${esc(g.c)}</small><br><small>${esc(g.d||'')}</small></button>`).join('')||'<p class="empty" style="padding:12px 16px">Nada encontrado. Experimenta o símbolo oficial (ex.: TP53) ou um tema.</p>';
- rs.classList.add('on');
-}
-qi.addEventListener('input',()=>search(qi.value));
-qi.addEventListener('keydown',e=>{if(e.key==='Escape')rs.classList.remove('on');if(e.key==='Enter'){const b=rs.querySelector('button');if(b)b.click()}});
-rs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rs.classList.remove('on');
- if(b.dataset.n)go('gene-'+b.dataset.n);else{const t=THEMES.find(x=>x.t===b.dataset.t);go('gene-'+t.g[0])}});
-document.addEventListener('click',e=>{if(!e.target.closest('.srch'))rs.classList.remove('on')});
+function drawA(){const[x,W,H]=fit(c1);x.clearRect(0,0,W,H);
+ A.t+=(A.tt-A.t)*(reduce?1:.12);if(Math.abs(A.tt-A.t)<.002)A.t=A.tt;const t=ease(A.t);
+ if(A.mode==='c'){const qa=A.q.length&&A.t>.9;if(qa){A.tc=A.q[0].c;A.ts=A.q[0].s}
+  let cc=(A.v0+A.v1)/2,s=A.v1-A.v0;const k=reduce?1:.14;cc+=(A.tc-cc)*k;s=Math.exp(Math.log(s)+(Math.log(A.ts)-Math.log(s))*k);
+  if(qa&&Math.abs(Math.log(s/A.ts))<.02&&Math.abs(cc-A.tc)<s*.01)A.q.shift();
+  s=Math.min(s,LEN[A.c]);cc=Math.max(s/2,Math.min(LEN[A.c]-s/2,cc));A.v0=cc-s/2;A.v1=cc+s/2}
+ A.hits=[];
+ for(let c=0;c<24;c++){const k=kGeo(c,W,H);let g=k,al=1-t;
+  if(c===A.c&&t>0){const d=detGeo(W);g={cx:k.cx+(d.cx-k.cx)*t,cy:k.cy+(d.cy-k.cy)*t,L:k.L+(d.L-k.L)*t,T:k.T+(d.T-k.T)*t,ang:k.ang*(1-t)};al=1}
+  if(al<=.01)continue;x.save();x.globalAlpha=al;x.translate(g.cx,g.cy);x.rotate(g.ang);drawChr(x,c,-g.L/2,g.L,g.T,A.hover===c&&A.mode==='k');
+  if(A.sel&&A.sel.c===c){const px=-g.L/2+(A.sel.s+A.sel.e)/2/LEN[c]*g.L,pr=g.T*.75+Math.sin(performance.now()/300)*2*(reduce?0:1);x.beginPath();x.arc(px,0,pr,0,7);x.strokeStyle=CY;x.lineWidth=2.5;x.stroke()}
+  x.restore();
+  if(t<.5){x.globalAlpha=1-t*2;x.fillStyle=A.hover===c?CY:MUTE;x.font='600 13px Inter';x.textAlign='center';x.fillText(CH[c],k.cx,k.ly);x.globalAlpha=1}}
+ if(A.mode==='c'&&t>.05)drawDetail(x,W,H,t);else lvl1.textContent=''}
+function drawDetail(x,W,H,t){const c=A.c,d=detGeo(W),a=d.cx-d.L/2,v0=A.v0,v1=A.v1,span=v1-v0,m=MAR(W),ra=m,rL=DW(W)-2*m,rt=104,rh=40;x.globalAlpha=t;
+ x.fillStyle=INK;x.font='600 15px Sora';x.textAlign='left';x.fillText('Cromossoma '+CH[c],a,24);
+ x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='right';x.fillText(fbp(LEN[c])+' · '+fmt(BY[c].length)+' genes',a+d.L,24);
+ const w0=a+v0/LEN[c]*d.L,w1=a+v1/LEN[c]*d.L;
+ x.strokeStyle=CY;x.lineWidth=1.5;x.strokeRect(w0-1,d.cy-14,Math.max(w1-w0,2)+2,28);
+ x.fillStyle='#3be3d014';x.beginPath();x.moveTo(w0,d.cy+14);x.lineTo(w1,d.cy+14);x.lineTo(ra+rL,rt);x.lineTo(ra,rt);x.fill();
+ x.save();x.translate(0,rt+rh/2);drawSeg(x,c,ra,rL,rh,v0,v1);x.restore();
+ const st=nicew(span,rL),ry=rt+rh+16;x.fillStyle=MUTE;x.strokeStyle='#ffffff30';x.font='12px Inter';x.textAlign='center';
+ for(let p=Math.ceil(v0/st)*st;p<=v1;p+=st){const px=ra+(p-v0)/span*rL;x.beginPath();x.moveTo(px,ry);x.lineTo(px,ry+6);x.stroke();x.fillText(tl(p,st),px,ry+19)}
+ x.font='600 12px Inter';
+ for(const b of M.bands[CH[c]]){if(b[2]<v0||b[1]>v1)continue;const p0=ra+(Math.max(b[1],v0)-v0)/span*rL,p1=ra+(Math.min(b[2],v1)-v0)/span*rL;
+  if(p1-p0>x.measureText(b[0]).width+10){x.fillStyle=/gpos(75|100)|acen/.test(b[3])?'#fff':'#1a2350';x.fillText(b[0],(p0+p1)/2,rt+rh/2+4)}}
+ const L=span>40e6?'Cromossoma':span>3e6?'Banda':span>250e3?'Região':'Gene';
+ const gs=BY[c],top=ry+36,bot=H-74;let lo=0,hi=gs.length;while(lo<hi){const mm=(lo+hi)>>1;if(gs[mm].s<v0-2.5e6)lo=mm+1;else hi=mm}
+ const vis=[];for(let i=lo;i<gs.length&&gs[i].s<=v1;i++){const g=gs[i];if(g.e>=v0)vis.push(g)}A.vis=vis;
+ lvl1.innerHTML=`Nível: <b>${L}</b> · ${fbp(Math.round(span))} · ${esc(CH[c]+band(c,(v0+v1)/2))} · ${fmt(vis.length)} genes`;
+ const X=p=>ra+(p-v0)/span*rL,col=g=>g.cv>0?MG:g.pc?CY:NC;
+ if(vis.length>700){
+  const bw=3,n=Math.ceil(rL/bw),cnt=new Float32Array(n),cl=new Float32Array(n);for(const g of vis){const i=Math.floor((X(g.s)-ra)/bw);if(i>=0&&i<n){cnt[i]++;if(g.cv>0)cl[i]++}}
+  let mx=0;for(const v of cnt)mx=Math.max(mx,v);const hh=Math.max(40,Math.min(160,bot-top-90)),base=top+30+hh;
+  for(let i=0;i<n;i++){const h=cnt[i]/mx*hh;x.fillStyle='#3be3d0aa';x.fillRect(ra+i*bw,base-h,bw-1,h);const h2=cl[i]/mx*hh;x.fillStyle=MG;x.fillRect(ra+i*bw,base-h2,bw-1,h2)}
+  x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='left';x.fillText('Muitos genes nesta janela: aproxima-te para os ver um a um. Alguns destaques:',ra,top+12);
+  const pins=[...vis].sort((p,q)=>(q.cv||0)-(p.cv||0)).slice(0,50);if(A.sel&&A.sel.c===c&&A.sel.e>=v0&&A.sel.s<=v1)pins.unshift(A.sel);const used=[];let k=0;x.font='600 13px Inter';
+  for(const g of pins){if(k>=16)break;const px=X((g.s+g.e)/2),w=x.measureText(g.n).width+14;if(used.some(u=>Math.abs(u-px)<w))continue;used.push(px);k++;
+   const ly=base+24+(k%2)*22;x.strokeStyle='#ff5c9f88';x.beginPath();x.moveTo(px,base);x.lineTo(px,ly-12);x.stroke();x.fillStyle=g===A.sel?CY:INK;x.textAlign='center';x.fillText(g.n,px,ly);A.hits.push({x0:px-w/2,x1:px+w/2,y0:ly-14,y1:ly+4,g})}
+ }else{const lanes=[],LH=34,maxL=Math.max(1,Math.floor((bot-top)/LH));let hidden=0;x.font='600 12px Inter';
+  const order=A.sel&&vis.includes(A.sel)?[A.sel,...vis.filter(g=>g!==A.sel)]:vis;const placed=[];
+  for(const g of order){const x0=X(g.s),x1=Math.max(X(g.e),x0+2),lw=x.measureText(g.n).width,end=Math.max(x1,x0+lw)+8;
+   let l=-1;for(let i=0;i<maxL;i++){if(!(lanes[i]||[]).some(([s,e])=>x0<e&&end>s)){l=i;break}}if(l<0){hidden++;continue}(lanes[l]=lanes[l]||[]).push([x0,end]);placed.push([g,l,x0,x1,lw])}
+  for(const[g,l,x0,x1,lw]of placed){const y=top+l*LH,on=g===A.sel;x.globalAlpha=t*(A.sel&&!on?.6:1);x.fillStyle=col(g);
+   const cx0=Math.max(x0,ra-4),cx1=Math.min(x1,ra+rL+4);x.fillRect(cx0,y,Math.max(cx1-cx0,2),9);
+   if(on){x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(cx0-2,y-2,Math.max(cx1-cx0,2)+4,13)}
+   x.fillStyle=on?'#fff':g.pc?INK:MUTE;x.textAlign='left';x.fillText(g.n,Math.max(x0,ra),y+23);x.globalAlpha=t;
+   A.hits.push({x0:cx0-3,x1:Math.max(cx1,x0+lw)+3,y0:y-4,y1:y+27,g})}
+  if(hidden){x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='left';x.fillText('+'+hidden+' genes sem espaço: aproxima-te mais ou abre a lista',ra,bot+16)}
+  if(!vis.length){x.fillStyle=MUTE;x.font='14px Inter';x.textAlign='center';x.fillText('Sem genes anotados nesta região',ra+rL/2,top+40)}
+  if(span<60000)helix(x,ra,rL,Math.min(bot-10,top+maxL*LH+20))}
+ x.globalAlpha=1;
+ if(glist.classList.contains('on'))fillList()}
+function helix(x,a,L,y){const tm=reduce?0:performance.now()/1000;x.save();x.globalAlpha=.8;
+ for(let i=0;i<L;i+=4){const ph=i/22+tm,y1=Math.sin(ph)*9,y2=-y1;if(i%12===0){x.strokeStyle='#ffffff22';x.beginPath();x.moveTo(a+i,y+y1);x.lineTo(a+i,y+y2);x.stroke()}
+  x.fillStyle=CY;x.fillRect(a+i,y+y1,2,2);x.fillStyle=MG;x.fillRect(a+i,y+y2,2,2)}
+ x.fillStyle=MUTE;x.font='12px Inter';x.textAlign='left';x.fillText('Abaixo deste nível está a sequência de letras (A, C, G, T). Esquema fora de escala.',a,y+28);x.restore()}
+let listKey='';
+function fillList(){const k=A.c+':'+A.vis.length+':'+(A.vis[0]&&A.vis[0].n);if(k===listKey)return;listKey=k;const v=A.vis.slice(0,300);
+ glist.innerHTML=v.map(g=>`<button data-g="${esc(g.n)}"><b style="color:${g.cv>0?'var(--mg)':g.pc?'var(--ink)':'var(--mute)'}">${esc(g.n)}</b><span>${esc(g.d||'')}</span></button>`).join('')+(A.vis.length>300?`<p>Mostro os primeiros 300 de ${fmt(A.vis.length)}. Aproxima-te para ver os restantes.</p>`:'')+(A.vis.length?'':'<p>Sem genes nesta janela.</p>');
+ glist.querySelectorAll('button').forEach(b=>b.onclick=()=>go('gene-'+b.dataset.g))}
+listb.onclick=()=>{const on=!glist.classList.contains('on');glist.classList.toggle('on',on);listb.setAttribute('aria-expanded',on);listb.classList.toggle('on',on);listKey='';if(on)fillList()};
 
-$('#tg').innerHTML=THEMES.map(t=>`<button class="tcard" data-g="${esc(t.g[0])}"><h3>${esc(t.t)}</h3><p>${esc(t.d)}</p><p><span class="tag">${esc(t.g.join(' · '))}</span></p></button>`).join('');
-$('#tg').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(b)go('gene-'+b.dataset.g)});
-$('#cg').innerHTML=CURIO.map(c=>`<div class="tcard ccard" style="cursor:default"><div class="big">${esc(c.n)}</div><h3 style="margin-top:6px">${esc(c.t)}</h3><p>${esc(c.p)}</p><small>${c.u?`<a href="${esc(c.u)}">${esc(c.s)}</a>`:esc(c.s)}</small></div>`).join('');
+function hitK(px,py){const r=c1.getBoundingClientRect();for(let c=0;c<24;c++){const k=kGeo(c,r.width,r.height);if(Math.abs(px-k.cx)<Math.max(k.T,18)&&py>k.cy-k.L/2-6&&py<k.ly+6)return c}return-1}
+function zoomAt(f,px){if(A.mode!=='c')return;const r=c1.getBoundingClientRect(),m=MAR(r.width),rL=DW(r.width)-2*m,fx=Math.max(0,Math.min(1,(px-m)/rL));
+ const s=A.ts,ns=Math.max(20000,Math.min(LEN[A.c],s*f)),anchor=A.tc-s/2+fx*s;A.q=[];A.ts=ns;A.tc=anchor-(fx-.5)*ns}
+function pan(dpx){const r=c1.getBoundingClientRect();A.q=[];A.tc+=dpx/(DW(r.width)-2*MAR(r.width))*A.ts;A.tc=Math.max(A.ts/2,Math.min(LEN[A.c]-A.ts/2,A.tc))}
+const rel=e=>{const r=c1.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+c1.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=rel(e);
+ if(A.mode==='k'){const c=hitK(px,py);if(c>=0&&e.deltaY<0)enter(c);return}
+ if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){pan(e.deltaX);return}
+ if(A.ts>=LEN[A.c]*.999&&e.deltaY>0&&A.t>.95){leave();return}
+ zoomAt(Math.exp(e.deltaY*(e.ctrlKey?.01:.0022)),px)},{passive:false});
+c1.addEventListener('pointerdown',e=>{A.ptr.set(e.pointerId,rel(e));c1.setPointerCapture(e.pointerId);
+ if(A.ptr.size===2){const[p,q]=[...A.ptr.values()];A.pinch={d:Math.hypot(p[0]-q[0],p[1]-q[1])};A.drag=null}
+ else{const[px,py]=rel(e);A.drag={x:e.clientX,tc:A.tc,moved:0,px,py}}});
+c1.addEventListener('pointermove',e=>{const[px,py]=rel(e);
+ if(A.ptr.has(e.pointerId))A.ptr.set(e.pointerId,[px,py]);
+ if(A.pinch&&A.ptr.size===2){const[p,q]=[...A.ptr.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(A.mode==='c'){zoomAt(A.pinch.d/d,(p[0]+q[0])/2)}else if(d/A.pinch.d>1.3){const c=hitK((p[0]+q[0])/2,(p[1]+q[1])/2);if(c>=0)enter(c)}A.pinch.d=d;return}
+ if(A.drag&&A.mode==='c'){const dx=e.clientX-A.drag.x;A.drag.moved=Math.max(A.drag.moved,Math.abs(dx));if(A.drag.moved>4){const r=c1.getBoundingClientRect();A.q=[];A.tc=A.drag.tc-dx/(DW(r.width)-2*MAR(r.width))*A.ts}}
+ if(A.mode==='k'){A.hover=hitK(px,py);c1.style.cursor=A.hover>=0?'zoom-in':'default';tip1.style.display='none'}
+ else{const h=A.hits.find(h=>px>h.x0&&px<h.x1&&py>h.y0&&py<h.y1);c1.style.cursor=h?'pointer':A.drag?'grabbing':'grab';
+  if(h&&!A.drag&&e.pointerType==='mouse'){tip1.style.display='block';tip1.textContent=h.g.n+' · '+(h.g.d||'');tip1.style.left=Math.min(px+14,c1.clientWidth-260)+'px';tip1.style.top=(py+14)+'px'}else tip1.style.display='none'}});
+const pend=e=>{A.ptr.delete(e.pointerId);if(A.ptr.size<2)A.pinch=null};
+c1.addEventListener('pointerup',e=>{const d=A.drag;A.drag=null;const wasPinch=A.ptr.size>1;pend(e);if(!d||d.moved>4||wasPinch)return;const[px,py]=rel(e);
+ if(A.mode==='k'){const c=hitK(px,py);if(c>=0)go('chr-'+CH[c]);return}
+ const h=A.hits.find(h=>px>h.x0&&px<h.x1&&py>h.y0&&py<h.y1);if(h){go('gene-'+h.g.n);return}
+ const dg=detGeo(c1.clientWidth);if(Math.abs(py-dg.cy)<20&&px>dg.cx-dg.L/2&&px<dg.cx+dg.L/2){A.q=[];A.tc=(px-(dg.cx-dg.L/2))/dg.L*LEN[A.c]}});
+c1.addEventListener('pointercancel',e=>{A.drag=null;pend(e)});
+c1.addEventListener('pointerleave',()=>{tip1.style.display='none';if(A.mode==='k')A.hover=-1});
+c1.addEventListener('dblclick',e=>{zoomAt(.35,rel(e)[0])});
+c1.addEventListener('keydown',e=>{const W=c1.clientWidth,cx=DW(W)/2;
+ if(A.mode==='k'){if(e.key==='Enter'||e.key==='+'){e.preventDefault();enter(0)}return}
+ if(e.key==='+'||e.key==='='){e.preventDefault();zoomAt(.5,cx)}else if(e.key==='-'){e.preventDefault();if(A.ts>=LEN[A.c]*.999)go('');else zoomAt(2,cx)}
+ else if(e.key==='ArrowLeft'){e.preventDefault();pan(-80)}else if(e.key==='ArrowRight'){e.preventDefault();pan(80)}else if(e.key==='Escape'){go('')}});
+$('#zin').onclick=()=>{if(A.mode==='k')go('chr-1');else zoomAt(.4,DW(c1.clientWidth)/2)};
+$('#zout').onclick=()=>{if(A.mode==='c'){if(A.ts>=LEN[A.c]*.999)go('');else zoomAt(2.5,DW(c1.clientWidth)/2)}};
+back1.onclick=()=>go('');
+$('#ncb').onclick=()=>{showNC=!showNC;$('#ncb').setAttribute('aria-pressed',showNC);$('#ncb').classList.toggle('on',showNC);$('#ncb').textContent=showNC?'Só genes codificantes':'Mostrar genes não codificantes';rebuild();listKey=''};
 
-const kro=new ResizeObserver(drawK);kro.observe(ks);
-const oro=new ResizeObserver(()=>{drawO();drawD()});oro.observe(os);
+/* ---------- B: genoma circular ---------- */
+const Bv={exp:-1,k:1,tk:1,off:-Math.PI/2,toff:-Math.PI/2,sel:null,labels:[],bins:[],seg:[],geo:{}};
+const c2=$('#c2'),tip2=$('#tip2');
+function layoutB(){const gap=.012,av=Math.PI*2-gap*24,w=LEN.map((l,i)=>l*(i===Bv.exp?Bv.k:1)),ws=w.reduce((s,v)=>s+v,0);let a=Bv.off;const seg=[];
+ for(let i=0;i<24;i++){const da=w[i]/ws*av;seg.push([a,a+da]);a+=da+gap}return seg}
+const angOf=(seg,c,p)=>seg[c][0]+(seg[c][1]-seg[c][0])*p/LEN[c];
+function drawB(){const[x,W,H]=fit(c2);x.clearRect(0,0,W,H);const nar=W<=760,pw=PSEL&&!nar?392:0,cx=(W-pw)/2+(!nar&&!pw?60:0);let cy=H/2+(nar?0:10),R=Math.max(110,Math.min(W-pw,H)/2-(nar?40:66));if(nar&&PSEL){R=Math.max(70,Math.min(W/2-34,H*.2));cy=R+36}
+ $('#cap2').style.opacity=Bv.exp>=0||PSEL?0:1;
+ Bv.k+=(Bv.tk-Bv.k)*(reduce?1:.1);Bv.off+=(Bv.toff-Bv.off)*(reduce?1:.1);
+ if(Bv.exp>=0){const s0=layoutB(),mid=(s0[Bv.exp][0]+s0[Bv.exp][1])/2;Bv.toff=Bv.off+(-Math.PI/2-mid)}
+ const seg=layoutB();Bv.seg=seg;Bv.geo={cx,cy,R};Bv.labels=[];const r0=R*.80,r1=R*.88;
+ for(let c=0;c<24;c++){const[a0,a1]=seg[c];x.globalAlpha=Bv.exp>=0&&c!==Bv.exp?.45:1;
+  for(const b of M.bands[CH[c]]){const s=angOf(seg,c,b[1]),e=angOf(seg,c,b[2]);x.beginPath();x.arc(cx,cy,r1,s,e+.0004);x.arc(cx,cy,r0,e+.0004,s,true);x.closePath();x.fillStyle=STAIN[b[3]];x.fill()}
+  const bins=Bv.bins[c];for(let i=0;i<bins.length;i++){const s=angOf(seg,c,i*2e6),e=angOf(seg,c,Math.min((i+1)*2e6,LEN[c]));
+   const h=bins[i][0]/Bv.maxG*R*.13;if(h>0){x.beginPath();x.arc(cx,cy,R*.9+h,s,e);x.arc(cx,cy,R*.9,e,s,true);x.fillStyle='#3be3d0cc';x.fill()}
+   const h2=Math.log1p(bins[i][1])/Math.log1p(Bv.maxC)*R*.14;if(h2>0){x.beginPath();x.arc(cx,cy,r0-3,s,e);x.arc(cx,cy,r0-3-h2,e,s,true);x.fillStyle='#ff5c9fcc';x.fill()}}
+  const m=(a0+a1)/2,lr=R*1.06+(c===Bv.exp?R*.08:0);x.fillStyle=c===Bv.exp?CY:MUTE;x.font=(c===Bv.exp?'700 16px':'600 12px')+' Inter';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(CH[c],cx+Math.cos(m)*lr,cy+Math.sin(m)*lr);x.textBaseline='alphabetic'}
+ x.globalAlpha=1;
+ if(Bv.exp>=0&&Bv.k>2){const c=Bv.exp,gs=[...PC[c]].sort((p,q)=>(q.cv||0)-(p.cv||0)).slice(0,60);if(Bv.sel&&Bv.sel.c===c)gs.unshift(Bv.sel);x.font='600 12px Inter';const used=[];let k=0;
+  for(const g of gs){const a=angOf(seg,c,(g.s+g.e)/2),ri=R*.6,ro=r0-R*.17;if(k>=20||used.some(u=>Math.abs(u-a)*ri<16))continue;used.push(a);k++;
+   x.strokeStyle='#ffffff40';x.beginPath();x.moveTo(cx+Math.cos(a)*(r0-2),cy+Math.sin(a)*(r0-2));x.lineTo(cx+Math.cos(a)*ro,cy+Math.sin(a)*ro);x.stroke();
+   const tx=cx+Math.cos(a)*ri,ty=cy+Math.sin(a)*ri;x.textAlign='left';const w=x.measureText(g.n).width,lx=Math.cos(a)>.2?tx-w:Math.cos(a)<-.2?tx:tx-w/2;
+   x.fillStyle='#070b17d0';x.fillRect(lx-3,ty-9,w+6,17);x.fillStyle=Bv.sel===g?CY:INK;x.fillText(g.n,lx,ty+4);Bv.labels.push({x0:lx-4,x1:lx+w+4,y0:ty-10,y1:ty+10,g})}}
+ const g=Bv.sel;
+ if(g){const a=angOf(seg,g.c,(g.s+g.e)/2),sx=cx+Math.cos(a)*r0,sy=cy+Math.sin(a)*r0,pts=(g.pt?g.pt.split(','):[]).map(s=>SYM.get(s)).filter(Boolean);
+  x.lineWidth=2;for(const p of pts){const b=angOf(seg,p.c,(p.s+p.e)/2),ex=cx+Math.cos(b)*r0,ey=cy+Math.sin(b)*r0;
+   x.strokeStyle='#ffc75acc';x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(cx,cy,ex,ey);x.stroke();
+   x.fillStyle=AM;x.beginPath();x.arc(ex,ey,4,0,7);x.fill();x.font='600 12px Inter';x.textAlign='center';const lx=cx+Math.cos(b)*(r0-R*.08),ly=cy+Math.sin(b)*(r0-R*.08),w=x.measureText(p.n).width;
+   x.fillStyle='#070b17e0';x.fillRect(lx-w/2-4,ly-9,w+8,18);x.fillStyle=AM;x.fillText(p.n,lx,ly+4);Bv.labels.push({x0:lx-w/2-4,x1:lx+w/2+4,y0:ly-8,y1:ly+10,g:p})}
+  x.fillStyle=CY;x.beginPath();x.arc(sx,sy,6,0,7);x.fill();x.lineWidth=1}
+ x.textAlign='center';
+ if(g){x.fillStyle=CY;x.font='700 '+Math.round(R*.15)+'px Sora';x.fillText(g.n,cx,cy-R*.06);x.fillStyle=INK;x.font='14px Inter';wrap(x,g.d||'',cx,cy+R*.04,R*.9,18);
+  x.fillStyle=MUTE;x.font='13px Inter';x.fillText(g.pt?'Linhas: genes com que partilha vias biológicas':'Sem parceiros registados na WikiPathways',cx,cy+R*.26)}
+ else if(Bv.exp>=0){const c=Bv.exp;x.fillStyle=INK;x.font='700 '+Math.round(R*.12)+'px Sora';x.fillText('Cromossoma '+CH[c],cx,cy-R*.02);x.fillStyle=MUTE;x.font='14px Inter';x.fillText(fbp(LEN[c])+' · '+fmt(PC[c].length)+' genes codificantes',cx,cy+R*.1);x.fillText('Clica num nome para ver as ligações',cx,cy+R*.18)}
+ else{x.fillStyle=INK;x.font='700 '+Math.round(R*.1)+'px Sora';x.fillText('O genoma humano',cx,cy-R*.03);x.fillStyle=MUTE;x.font='14px Inter';x.fillText(fmt(PC.reduce((s,a)=>s+a.length,0))+' genes codificantes · 24 cromossomas',cx,cy+R*.08);x.fillText('3,1 mil milhões de pares de bases (haploide)',cx,cy+R*.16)}}
+function wrap(x,s,cx,y,mw,lh){let l='',n=0;for(const t of s.split(' ')){if(x.measureText(l+t).width>mw&&l){x.fillText(l.trim(),cx,y);y+=lh;l='';if(++n>2)return}l+=t+' '}x.fillText(l.trim(),cx,y)}
+function polarB(px,py){const{cx,cy,R}=Bv.geo,r=Math.hypot(px-cx,py-cy),a=Math.atan2(py-cy,px-cx);
+ for(let c=0;c<24;c++){const[a0,a1]=Bv.seg[c];let t=a;while(t<a0)t+=Math.PI*2;while(t>a0+Math.PI*2)t-=Math.PI*2;if(t<=a1)return{c,p:(t-a0)/(a1-a0)*LEN[c],r:r/R}}return null}
+const rel2=e=>{const r=c2.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+c2.addEventListener('pointermove',e=>{const[px,py]=rel2(e),L=Bv.labels.find(h=>px>h.x0&&px<h.x1&&py>h.y0&&py<h.y1),p=polarB(px,py),ring=p&&p.r>.74&&p.r<1.05;
+ if(L){tip2.style.display='block';tip2.textContent=L.g.n+' · '+L.g.d}else if(ring){tip2.style.display='block';tip2.textContent='Cromossoma '+CH[p.c]+' · banda '+CH[p.c]+band(p.c,p.p)}else tip2.style.display='none';
+ tip2.style.left=Math.min(px+14,c2.clientWidth-240)+'px';tip2.style.top=(py+10)+'px';c2.style.cursor=L||ring?'pointer':'default'});
+c2.addEventListener('pointerleave',()=>tip2.style.display='none');
+c2.addEventListener('click',e=>{const[px,py]=rel2(e),L=Bv.labels.find(h=>px>h.x0&&px<h.x1&&py>h.y0&&py<h.y1);
+ if(L){selB(L.g);return}const p=polarB(px,py);if(p&&p.r>.74&&p.r<1.05){if(Bv.exp===p.c&&!Bv.sel){Bv.exp=-1;Bv.tk=1;Bv.toff=Bv.off}else{Bv.sel=null;expB(p.c);if(PSEL)closePanel()}}else if(Bv.sel)closePanel()});
+function expB(c){const tot=LEN.reduce((s,v)=>s+v,0);Bv.exp=c;Bv.tk=.6/.4*(tot-LEN[c])/LEN[c]}
+function selB(g){Bv.sel=g;if(Bv.exp!==g.c)expB(g.c);openPanel(g)}
 
-(async()=>{
- try{
-  const [m,t]=await Promise.all([fetch('data/meta.json').then(r=>r.json()),fetch('data/genes.tsv').then(r=>r.text())]);
-  M=m;
-  for(const l of t.split('\n')){const p=l.split('\t');if(!M.bands[p[0]])continue;
-   const g={c:p[0],s:+p[1],e:+p[1]+ +p[2],id:p[3],n:p[4],d:p[5],t:p[7],cv:p[8],dz:p[9],pt:p[10],pw:p[11],sy:p[12]};g.dn=norm(g.d);
-   G.push(g);(byChr[g.c]=byChr[g.c]||[]).push(g);bySym[g.n]=g}
-  $('#khint').textContent=`${fmt(G.length)} genes em 24 cromossomas (GRCh38). Clica num cromossoma para o abrir.`;
-  route();drawK();
- }catch(e){$('#khint').textContent='Não foi possível carregar os dados do genoma. Recarrega a página.'}
-})();
+/* ---------- C: percurso do ADN à proteína ---------- */
+const ST=[
+ ['Célula','Quase todas as células do corpo guardam o genoma completo dentro do núcleo. Os glóbulos vermelhos maduros são uma exceção: não têm núcleo.'],
+ ['Núcleo','Com <span class="num">cerca de 6 µm</span> de diâmetro, guarda perto de <span class="num">2 metros de ADN</span>. Cada cromossoma ocupa a sua própria zona: o território cromossómico.'],
+ ['Cromossoma','Antes de a célula se dividir, o ADN condensa-se. O cromossoma 1, o maior, tem <span class="num">~249 milhões</span> de pares de bases. As bandas claras e escuras são as bandas G, vistas ao microscópio com o corante Giemsa.'],
+ ['Cromatina','O ADN enrola-se à volta de proteínas chamadas histonas. Cada “conta” é um nucleossoma, com <span class="num">147 pares de bases</span> enrolados.'],
+ ['Dupla hélice','Duas cadeias unidas por pares de bases: A com T, C com G. Dá uma volta completa a cada <span class="num">~10,5 pares</span>.'],
+ ['Gene','Um gene é um troço de ADN com instruções. É copiado para ARN; os intrões são cortados e os exões juntam-se no ARN mensageiro.'],
+ ['Proteína','O ribossoma lê o ARN mensageiro de três em três letras (codões) e junta aminoácidos. A cadeia dobra-se e ganha forma e função.<br><a class="btn" style="margin-top:12px;display:inline-flex;align-items:center;text-decoration:none" href="#">Explorar o mapa dos cromossomas →</a><p class="note" style="margin-top:10px">Próximos percursos: Mutações e Hereditariedade (em preparação).</p>']];
+const c3=$('#c3'),vt=$('#v-trip'),tcard=$('#tcard'),rail=$('#rail');
+$('#track').style.height=(ST.length*100+60)+'vh';
+rail.innerHTML=ST.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join('');
+rail.querySelectorAll('button').forEach(b=>b.onclick=()=>vt.scrollTo({top:b.dataset.i*vt.clientHeight,behavior:reduce?'auto':'smooth'}));
+let curSt=-1;
+function drawC(){const[x,W,H]=fit(c3);x.clearRect(0,0,W,H);const p=Math.min(ST.length-1,vt.scrollTop/vt.clientHeight),tm=reduce?0:performance.now()/1000,narrow=W<760;
+ const i0=Math.floor(p);for(const i of[i0,i0+1]){if(i>=ST.length)continue;const u=p-i;if(u<=-1||u>=1)continue;
+  x.save();x.globalAlpha=Math.max(0,1-Math.abs(u));x.translate(narrow?W/2:W*.58,narrow?H*.32:H*.47);const s=Math.pow(7,u);x.scale(s,s);STG[i](x,Math.min(W,H)*(narrow?.3:.36),tm);x.restore()}
+ const si=Math.round(p);if(si!==curSt){curSt=si;tcard.innerHTML=`<div class="k">Percurso: do ADN à proteína · ${si+1} de ${ST.length}${si===0?' · desce para continuar':''}</div><h2>${ST[si][0]}</h2><p>${ST[si][1]}</p>`;rail.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===si))}}
+function blob(x,r,n,amp,ph){x.beginPath();for(let i=0;i<=64;i++){const a=i/64*Math.PI*2,rr=r*(1+amp*Math.sin(a*n+ph)+amp*.5*Math.cos(a*(n+2)-ph));x[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}x.closePath()}
+const TERR=['#3be3d0','#ff5c9f','#ffc75a','#7aa2ff','#b78cff','#6be38a','#ff8a5c'];
+const STG=[
+ (x,R,t)=>{blob(x,R,3,.04,t*.3);x.fillStyle='#132046';x.fill();x.strokeStyle='#7aa2ff88';x.lineWidth=3;x.stroke();
+  for(let i=0;i<7;i++){const a=i*.9+1,d=R*.65;x.save();x.translate(Math.cos(a)*d,Math.sin(a)*d);x.rotate(a);x.beginPath();x.ellipse(0,0,R*.12,R*.045,0,0,7);x.fillStyle='#ffc75a55';x.fill();x.restore()}
+  x.beginPath();x.arc(0,0,R/7,0,7);x.fillStyle='#2a3f86';x.fill();x.strokeStyle=CY;x.lineWidth=1.5;x.stroke()},
+ (x,R,t)=>{x.beginPath();x.arc(0,0,R,0,7);x.fillStyle='#16224d';x.fill();x.lineWidth=3;x.strokeStyle=CY;x.stroke();x.beginPath();x.arc(0,0,R*1.03,0,7);x.lineWidth=1;x.stroke();
+  for(let i=0;i<40;i++){const a=i/40*Math.PI*2;x.fillStyle='#070b17';x.beginPath();x.arc(Math.cos(a)*R*1.015,Math.sin(a)*R*1.015,2.5,0,7);x.fill()}
+  for(let k=0;k<23;k++){const a=k*2.39,d=R*(.25+.55*((k*37)%23)/23),ox=Math.cos(a)*d,oy=Math.sin(a)*d;x.strokeStyle=TERR[k%7]+'bb';x.lineWidth=1.6;x.beginPath();
+   for(let j=0;j<40;j++){const q=j/40*Math.PI*6+k,rr=R*.09*(.5+.5*Math.sin(q*1.3+t*.4));x[j?'lineTo':'moveTo'](ox+Math.cos(q)*rr,oy+Math.sin(q*.9)*rr)}x.stroke()}},
+ (x,R,t)=>{const L=R*1.8,T=R*.24;for(const sd of[-1,1]){x.save();x.rotate(Math.PI/2+sd*.05);x.translate(0,sd*T*.48);drawChr(x,0,-L/2,L,T,false);x.restore()}},
+ (x,R,t)=>{x.strokeStyle='#e6ecfb';x.lineWidth=2;x.beginPath();for(let i=-R*1.4;i<=R*1.4;i+=4){const y=Math.sin(i/R*3+t*.5)*R*.35;x[i>-R*1.4?'lineTo':'moveTo'](i,y)}x.stroke();
+  for(let k=-6;k<=6;k++){const i=k*R*.2,y=Math.sin(i/R*3+t*.5)*R*.35;x.save();x.translate(i,y);x.fillStyle='#8296d8';x.beginPath();x.ellipse(0,0,R*.075,R*.06,0,0,7);x.fill();x.strokeStyle=CY;x.lineWidth=2.5;x.beginPath();x.ellipse(0,0,R*.085,R*.03,.5,0,7);x.stroke();x.restore()}},
+ (x,R,t)=>{const P='ATCGGCTAAGTCCGATTACG',col={A:'#ff5c9f',T:'#ffc75a',C:'#3be3d0',G:'#7aa2ff'},cp={A:'T',T:'A',C:'G',G:'C'};const L=R*2.4,n=48,amp=R*.34,Y=(i,o)=>Math.sin(i/10.5*Math.PI*2+t*.8+o)*amp,X=i=>-L/2+i/(n-1)*L;
+  const back=(o,front)=>{x.lineWidth=front?7:5;x.strokeStyle=front?'#e8ecf8':'#4a5680';for(let i=0;i<n-1;i++){const z=Math.cos((i+.5)/10.5*Math.PI*2+t*.8+o);if((z>0)!==front)continue;x.beginPath();x.moveTo(X(i),Y(i,o));x.lineTo(X(i+1),Y(i+1,o));x.stroke()}};
+  back(0,false);back(Math.PI,false);x.lineCap='round';
+  for(let i=0;i<n;i++){const b=P[i%P.length],y1=Y(i,0),y2=Y(i,Math.PI);x.lineWidth=4;x.strokeStyle=col[b];x.beginPath();x.moveTo(X(i),y1);x.lineTo(X(i),(y1+y2)/2);x.stroke();x.strokeStyle=col[cp[b]];x.beginPath();x.moveTo(X(i),(y1+y2)/2);x.lineTo(X(i),y2);x.stroke()}
+  back(0,true);back(Math.PI,true);x.lineCap='butt';
+  x.font='600 14px Inter';x.textAlign='center';[['A','T',-70],['C','G',70]].forEach(([a,b,dx])=>{x.fillStyle=col[a];x.fillText(a,dx-14,R*.66);x.fillStyle=MUTE;x.fillText('–',dx,R*.66);x.fillStyle=col[b];x.fillText(b,dx+14,R*.66)})},
+ (x,R,t)=>{const L=R*2.2,ex=[[0,.12],[.3,.42],[.7,.86]];x.strokeStyle=MUTE;x.lineWidth=3;x.beginPath();x.moveTo(-L/2,-R*.25);x.lineTo(L/2,-R*.25);x.stroke();
+  ex.forEach(([a,b])=>{x.fillStyle=CY;x.fillRect(-L/2+a*L,-R*.25-14,(b-a)*L,28)});x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='center';x.fillText('exão',-L/2+.06*L,-R*.25-22);x.fillText('intrão',-L/2+.21*L,-R*.25-12);
+  const k=(Math.sin(t*.8)+1)/2,tot=ex.reduce((s,[a,b])=>s+b-a,0)*L;let cx=-tot/2;ex.forEach(([a,b])=>{const w=(b-a)*L,src=-L/2+a*L;x.fillStyle=MG;x.fillRect(src+(cx-src)*k,R*.25-12,w,24);cx+=w});
+  x.fillStyle=MUTE;x.fillText('ARN mensageiro',0,R*.25+38);x.fillText('ADN',-L/2-26,-R*.25+4)},
+ (x,R,t)=>{x.strokeStyle=MG;x.lineWidth=3;x.beginPath();x.moveTo(-R*1.3,R*.3);x.lineTo(R*1.3,R*.3);x.stroke();const rx=((t*30)%(R*1.6))-R*.6;
+  x.fillStyle='#8296d8';x.beginPath();x.ellipse(rx,R*.2,R*.22,R*.14,0,0,7);x.fill();x.fillStyle='#b6c4ee';x.beginPath();x.ellipse(rx,R*.42,R*.26,R*.12,0,0,7);x.fill();
+  for(let i=0;i<34;i++){const q=i/34,a=q*Math.PI*5,px=rx-R*.05-q*R*.6+Math.cos(a)*R*.12*q,py=R*.05-q*R*.75+Math.sin(a)*R*.12*q;x.fillStyle=TERR[i%7];x.beginPath();x.arc(px,py,5,0,7);x.fill()}
+  x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='center';x.fillText('ribossoma',rx,R*.62);x.fillText('ARN mensageiro',R*1.05,R*.3+20)}];
+
+/* ---------- temas ---------- */
+$('#tg').innerHTML=THEMES.map((t,i)=>`<button class="card" data-i="${i}"><h3>${esc(t.t)}</h3><p>${esc(t.d)}</p><div class="gs">${esc(t.g.join(' · '))} →</div></button>`).join('');
+$('#tg').addEventListener('click',e=>{const b=e.target.closest('.card');if(b){THEME=THEMES[+b.dataset.i];go('gene-'+THEME.g[0])}});
+$('#cg').innerHTML=CURIO.map(c=>`<div class="card"><div class="big">${esc(c.n)}</div><h3 style="margin-top:8px">${esc(c.t)}</h3><p>${esc(c.p)}</p><small>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.s)}</a>`:esc(c.s)}</small></div>`).join('');
+
+/* ---------- navegação ---------- */
+let view='map';
+function show(v){view=v;for(const id of['map','circ','trip','temas','sobre'])$('#v-'+id).classList.toggle('on',id===v);
+ document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v!=='map'&&v!=='circ'&&PSEL)closePanel();if(v==='circ'&&PSEL&&!Bv.sel)closePanel();if(v==='map'&&PSEL&&!A.sel)closePanel()}
+function route(){if(!M)return;const h=decodeURIComponent(location.hash.slice(1));
+ if(h==='circular')return show('circ');if(h==='percurso')return show('trip');if(h==='temas')return show('temas');if(h==='sobre')return show('sobre');
+ show('map');
+ if(h.startsWith('gene-')&&SYM.has(h.slice(5))){const g=SYM.get(h.slice(5));if(!g.pc&&!showNC)$('#ncb').click();if(THEME&&!THEME.g.includes(g.n))THEME=null;flyTo(g);openPanel(g);return}
+ const ci=CH.indexOf(h.slice(4));if(h.startsWith('chr-')&&ci>=0){if(PSEL)closePanel();if(!(A.mode==='c'&&A.c===ci)){if(A.mode==='c'&&A.t>.5){leave();setTimeout(()=>enter(ci),reduce?0:450)}else enter(ci)}return}
+ if(PSEL)closePanel();if(A.mode==='c')leave()}
+function go(h){const t='#'+h;if(location.hash===t||(!h&&!location.hash))route();else location.hash=t}
+addEventListener('hashchange',route);
+$('#chrbar').insertAdjacentHTML('beforeend',CH.map(c=>`<button data-c="${c}" aria-label="Cromossoma ${c}">${c}</button>`).join(''));
+$('#chrbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('chr-'+b.dataset.c)});
+
+/* ---------- pesquisa ---------- */
+const q=$('#q'),sug=$('#sug');let sl=[],si=0;
+function pick(o){sug.hidden=true;q.blur();if(o.theme){THEME=o.theme;go('gene-'+o.theme.g[0]);return}q.value=o.n;if(view==='circ'){if(!o.pc){go('gene-'+o.n);return}selB(o)}else go('gene-'+o.n)}
+q.addEventListener('input',()=>{const v=q.value.trim(),n=norm(v),up=v.toUpperCase();if(n.length<1){sug.hidden=true;return}
+ const th=n.length>=3?THEMES.filter(t=>norm(t.t+' '+t.k).includes(n)).slice(0,3).map(t=>({theme:t})):[];const out=[],seen=new Set(),add=g=>{if(g&&!seen.has(g.n)&&out.length<8){seen.add(g.n);out.push(g)}};
+ add(SYM.get(up));for(const g of G)if(g.sy&&g.sy.toUpperCase().split(',').includes(up))add(g);
+ G.filter(g=>g.n.startsWith(up)).sort((a,b)=>b.pc-a.pc||a.n.length-b.n.length||(b.cv||0)-(a.cv||0)).forEach(add);
+ if(n.length>=4)for(const g of G){if(out.length>=8)break;if(g.dn.includes(n))add(g)}
+ sl=[...th,...out];si=0;
+ sug.innerHTML=sl.length?sl.map((o,i)=>o.theme?`<button class="${i?'':'on'}" data-i="${i}"><b>Tema: ${esc(o.theme.t)}</b><small>${esc(o.theme.g.join(', '))}</small></button>`:`<button class="${i?'':'on'}" data-i="${i}"><b>${esc(o.n)}</b> <span style="color:var(--mute);font-size:12.5px">cromossoma ${esc(CH[o.c])}</span><small>${esc(o.d||'')}</small></button>`).join(''):'<p>Nada encontrado. Experimenta o símbolo oficial (ex.: TP53) ou um tema.</p>';
+ sug.hidden=false;sug.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(sl[+b.dataset.i]))});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'&&sl[si]){e.preventDefault();pick(sl[si])}if(e.key==='Escape')sug.hidden=true;
+ if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sl.length){e.preventDefault();si=(si+(e.key==='ArrowDown'?1:sl.length-1))%sl.length;sug.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===si))}});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))sug.hidden=true});
+
+function loop(){try{if(view==='map')drawA();else if(view==='circ')drawB();else if(view==='trip')drawC()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+
+(async()=>{try{
+ const[m,t]=await Promise.all([fetch('data/meta.json').then(r=>r.json()),fetch('data/genes.tsv').then(r=>r.text())]);M=m;
+ CH.forEach((c,i)=>{const bs=M.bands[c];LEN[i]=bs[bs.length-1][2];const a=bs.filter(b=>b[3]==='acen');CEN[i]=a.length?a[a.length-1][1]:LEN[i]*.4;ALL[i]=[];PC[i]=[]});
+ for(const l of t.split('\n')){const p=l.split('\t'),c=CH.indexOf(p[0]);if(c<0)continue;
+  const g={c,s:+p[1],l:+p[2],e:+p[1]+ +p[2],id:p[3],n:p[4],d:p[5],pc:p[6]==='1',t:p[7],cv:+p[8]||0,dz:p[9],pt:p[10],pw:p[11],sy:p[12]};g.dn=norm(g.d||'');
+  G.push(g);ALL[c].push(g);if(g.pc)PC[c].push(g);if(!SYM.has(g.n))SYM.set(g.n,g)}
+ for(let c=0;c<24;c++){ALL[c].sort((a,b)=>a.s-b.s);PC[c].sort((a,b)=>a.s-b.s)}rebuild();
+ let mg=0,mc=0;for(let c=0;c<24;c++){const n=Math.ceil(LEN[c]/2e6),bins=Array.from({length:n},()=>[0,0]);for(const g of PC[c]){const i=Math.min(n-1,Math.floor(g.s/2e6));bins[i][0]++;bins[i][1]+=g.cv}
+  bins.forEach(v=>{mg=Math.max(mg,v[0]);mc=Math.max(mc,v[1])});Bv.bins[c]=bins}Bv.maxG=mg;Bv.maxC=mc;
+ $('#load').remove();route();loop();
+}catch(e){console.error(e);$('#load').textContent='Não foi possível carregar os dados do genoma. Recarrega a página.'}})();
 }
 </script>
 </body>
