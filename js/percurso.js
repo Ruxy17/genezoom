@@ -338,7 +338,7 @@ return {
     // modelos do Blender: ~0,7 MB no total, com progresso real
     const names = ['cell', 'nucleosome', 'dna_helix'], got = {}, tot = {}, bar = () => { const g = names.reduce((s, n) => s + (got[n] || 0), 0), t = names.reduce((s, n) => s + (tot[n] || 250e3), 0); const i = card.querySelector('.prog i'); if (i) i.style.width = Math.max(4, g / t * 100) + '%'; };
     const ld = new T.GLTFLoader(); ld.setMeshoptDecoder(window.MeshoptDecoder);
-    await Promise.all(names.map(n => new Promise((ok, ko) => ld.load('assets/3d/' + n + '.glb', r => { GLB[n] = r; ok(); }, e => { got[n] = e.loaded; if (e.total) tot[n] = e.total; bar(); }, ko))));
+    await Promise.all(names.map(n => new Promise((ok, ko) => (window.GZ_GLB && GZ_GLB[n]) ? ld.parse(Uint8Array.from(atob(GZ_GLB[n]), c => c.charCodeAt(0)).buffer, '', r => { GLB[n] = r; ok(); }, ko) : ld.load('assets/3d/' + n + '.glb', r => { GLB[n] = r; ok(); }, e => { got[n] = e.loaded; if (e.total) tot[n] = e.total; bar(); }, ko))));
     build();
   },
   frame
