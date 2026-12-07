@@ -129,25 +129,33 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
 
 @media(prefers-reduced-motion:reduce){.panel,.view{transition:none}}
 </style>
+<link rel="stylesheet" href="css/pilares.css">
 </head>
 <body>
 <header>
  <a class="logo" href="#"><i></i><span>GeneZoom</span></a>
  <nav aria-label="Secções">
-  <a href="#" data-v="map">Explorar</a>
-  <a href="#circular" data-v="circ">Genoma circular</a>
-  <a href="#percurso" data-v="trip">Percursos</a>
-  <a href="#temas" data-v="temas">Temas</a>
-  <a href="#sobre" data-v="sobre" class="opt">Sobre</a>
+  <a href="#basico" data-p="basico">O Básico</a>
+  <a href="#vida-real" data-p="vida">Vida Real</a>
+  <a href="#laboratorio" data-p="lab">Laboratório</a>
+  <a href="#etica" data-p="etica">Ética e Mitos</a>
+  <a href="#carreiras" data-p="carr">Carreiras</a>
  </nav>
  <div class="srch">
-  <label for="q" class="sr">Procurar um gene ou um tema</label>
-  <input id="q" type="search" placeholder="Gene ou tema (ex.: BRCA1, olhos)" autocomplete="off" aria-controls="sug">
+  <label for="q" class="sr">Procurar um gene, um tema ou um conceito</label>
+  <input id="q" type="search" placeholder="Gene, tema ou conceito" autocomplete="off" aria-controls="sug">
   <div class="sug" id="sug" hidden></div>
  </div>
 </header>
 <main>
- <div class="load" id="load">A carregar o genoma…</div>
+ <div class="load" id="load" hidden>A carregar o genoma…</div>
+ <section class="view page" id="v-home" aria-label="Início"></section>
+ <section class="view page" id="v-basico" aria-label="O Básico"></section>
+ <section class="view page" id="v-lab" aria-label="Laboratório"></section>
+ <section class="view page" id="v-trad" aria-label="Tradutor de ADN"></section>
+ <section class="view page" id="v-etica" aria-label="Ética, mitos e futuro"></section>
+ <section class="view page" id="v-carr" aria-label="Carreiras e apoio"></section>
+ <section class="view page" id="v-glos" aria-label="Glossário"></section>
 
  <section class="view" id="v-map" aria-label="Mapa do genoma">
   <div class="chrbar" id="chrbar"><span>Cromossoma</span></div>
@@ -165,6 +173,7 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
    <div class="glist" id="glist"></div>
    <div class="legend" id="leg1"><span><i style="background:var(--cy)"></i>gene codificante</span><span><i style="background:#8d97b8"></i>não codificante</span><span><i style="background:var(--mg)"></i>com variantes patogénicas no ClinVar</span></div>
    <div class="tip" id="tip1"></div>
+   <div class="labsw"><a class="btn sm" href="#laboratorio">← Laboratório</a><a class="btn sm" href="#circular">Vista circular</a></div>
   </div>
  </section>
 
@@ -173,6 +182,7 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
   <div class="cap" id="cap2"><h1>O genoma em círculo</h1>Os 24 cromossomas lado a lado, com a densidade de genes por fora e as variantes clínicas por dentro. Clica num cromossoma para o abrir e num gene para ver com que outros genes trabalha.</div>
   <div class="legend" id="leg2"><span><i style="background:var(--cy)"></i>genes codificantes (por 2 Mb)</span><span><i style="background:var(--mg)"></i>variantes patogénicas (ClinVar)</span><span><i style="background:var(--am)"></i>genes parceiros (WikiPathways)</span></div>
   <div class="tip" id="tip2"></div>
+  <div class="labsw"><a class="btn sm" href="#laboratorio">← Laboratório</a><a class="btn sm" href="#explorar">Vista em mapa</a></div>
  </section>
 
  <section class="view" id="v-trip" aria-label="Percurso: do ADN à proteína">
@@ -183,20 +193,19 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
   <div class="track" id="track"></div>
  </section>
 
- <section class="view page" id="v-temas" aria-label="Temas">
+ <section class="view page" id="v-vida" aria-label="Genética na vida real">
   <div class="in">
-   <h1>Começa por um tema</h1>
+   <p class="eyebrow">Pilar 2</p>
+   <h1>Genética na vida real</h1>
+   <p class="lead">A ponte entre a biologia e o dia a dia: de onde vem a cor dos teus olhos, porque há grupos sanguíneos, o que é uma doença rara, e porque risco não é destino.</p>
+   <div class="pgrid four" id="vbreve"></div>
+   <h2 class="sec">Começa por um tema</h2>
    <p class="lead">Cada tema leva-te ao sítio exato do genoma onde estão os genes envolvidos.</p>
    <div class="grid" id="tg"></div>
-   <h2>Quanto do nosso ADN partilhamos?</h2>
+   <h2 class="sec">Quanto do nosso ADN partilhamos?</h2>
    <p class="lead">Estes números dependem de como se compara: letra a letra, só nas regiões que se conseguem alinhar, ou gene a gene. Por isso cada um vem com a fonte.</p>
    <div class="grid" id="cg"></div>
-   <h2>Percursos guiados</h2>
-   <div class="grid">
-    <a class="card" href="#percurso" style="text-decoration:none;color:inherit"><h3>Do ADN à proteína</h3><p>Uma viagem em sete escalas, da célula até à proteína.</p><div class="gs">Começar →</div></a>
-    <div class="card"><h3>Mutações</h3><p>O que muda quando uma letra muda, e quando não muda nada.</p><div class="gs" style="color:var(--mute)">Em preparação</div></div>
-    <div class="card"><h3>Hereditariedade</h3><p>Dominante, recessiva, ligada ao X: como os genes passam entre gerações.</p><div class="gs" style="color:var(--mute)">Em preparação</div></div>
-   </div>
+   <footer class="pfoot"><a href="#sobre">Sobre o GeneZoom</a><a href="#glossario">Glossário</a><span>Educação, não aconselhamento: para interpretar um resultado genético, fala com um médico geneticista ou um aconselhador genético.</span></footer>
   </div>
  </section>
 
@@ -215,6 +224,8 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
 
  <aside class="panel" id="panel" aria-label="Ficha do gene"></aside>
 </main>
+<script src="js/conteudo.js"></script>
+<script src="js/pilares.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -238,7 +249,7 @@ TP53:'Produz a proteína p53, conhecida como “guardiã do genoma”. Quando o 
 BRCA1:'Ajuda a reparar quebras nas duas cadeias do ADN por recombinação homóloga, um mecanismo que usa a cópia intacta como molde. Variantes patogénicas herdadas aumentam muito o risco de cancro da mama e do ovário. A herança é autossómica dominante, mas nem todas as pessoas com a variante desenvolvem cancro (penetrância incompleta).',
 BRCA2:'Também participa na reparação do ADN por recombinação homóloga: leva a proteína RAD51 até às quebras. Variantes patogénicas herdadas aumentam o risco de cancro da mama (também em homens), do ovário, da próstata e do pâncreas. Quando as duas cópias estão alteradas, causa um tipo de anemia de Fanconi.',
 CFTR:'Produz um canal que deixa passar iões cloreto através da membrana de células que revestem os pulmões, o pâncreas, o intestino e as glândulas sudoríparas. Quando as duas cópias têm variantes patogénicas, o muco fica espesso: é a fibrose quística, de herança autossómica recessiva. A variante mais frequente na Europa é a F508del.',
-HBB:'Produz a cadeia beta da hemoglobina, a proteína que transporta oxigénio nos glóbulos vermelhos. Uma única troca de letra (que muda o aminoácido 6 de ácido glutâmico para valina) causa, nas duas cópias, a anemia de células falciformes. Outras variantes causam beta-talassemia. Ser portador de uma cópia falciforme dá alguma proteção contra a malária grave.',
+HBB:'Produz a cadeia beta da hemoglobina, a proteína que transporta oxigénio nos glóbulos vermelhos. Uma única troca de letra, que muda um ácido glutâmico para valina (posição 7 contando a metionina inicial, ou 6 na numeração clássica), causa, nas duas cópias, a anemia de células falciformes. Outras variantes causam beta-talassemia. Ser portador de uma cópia falciforme dá alguma proteção contra a malária grave.',
 OCA2:'Produz uma proteína da membrana dos melanossomas, onde se fabrica a melanina. A quantidade de OCA2 na íris tem grande peso na cor dos olhos. Variantes que anulam o gene causam albinismo oculocutâneo tipo 2.',
 HERC2:'Dentro deste gene há uma região que controla o gene vizinho OCA2. Uma variante nessa região (rs12913832) reduz a expressão de OCA2 na íris e está fortemente associada a olhos azuis. A cor dos olhos depende de vários genes, por isso não segue regras simples de dominante e recessivo.',
 MC1R:'Produz o recetor da melanocortina 1, que decide que tipo de melanina os melanócitos fabricam. Variantes que reduzem a sua função favorecem a feomelanina (avermelhada) em vez da eumelanina (castanha-escura) e estão associadas a cabelo ruivo, pele clara, sardas e maior sensibilidade ao sol.',
@@ -301,7 +312,8 @@ function openPanel(g){PSEL=g;
  <div class="where">Cromossoma ${esc(CH[g.c])} · banda ${esc(CH[g.c]+band(g.c,g.s))}</div><h2>${esc(g.n)}</h2><p class="nm">${esc(g.d||'sem descrição')}</p>
  <div class="tags"><span class="tag">${fbp(g.l)}</span><span class="tag">${g.pc?'codifica proteína':'não codificante'}</span>${cv?`<span class="tag" style="color:var(--mg)">relevância clínica</span>`:''}</div>
  ${th?`<div class="theme"><b>Tema: ${esc(th.t)}</b>${th.g.length>1?`<div class="chips">${th.g.map(s=>`<button data-g="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}</div>`:''}
- ${CUR[g.n]?`<div class="cur">${esc(CUR[g.n])}<small>Texto educativo em rascunho, a rever.</small></div>`:''}
+ ${CUR[g.n]?`<div class="cur" id="pcur">${esc(CUR[g.n])}<small>Texto educativo em rascunho, a rever.</small></div>`:''}
+ ${GZP.geneLinks(g.n).length?`<div class="plinks">${GZP.geneLinks(g.n).map(([h,l])=>`<a href="#${esc(h)}">${esc(l)} →</a>`).join('')}</div>`:''}
  <div class="acts"><button class="btn" id="pmap">Ver no mapa</button><button class="btn" id="pcirc">Ver ligações no círculo</button></div>
  <section><h3>O que faz a proteína</h3><div id="live"><p class="note">${g.pc?'A consultar a UniProt…':'Este gene não codifica uma proteína.'}</p></div></section>
  <section><h3>Onde se expressa mais</h3>${tis.length?tis.map(([t,m])=>`<div class="bar"><span>${esc(TPT[t]||String(t).replace(/_/g,' '))}<i style="width:${Math.max(3,m/mx*100)}%"></i></span><span>${m.toLocaleString('pt-PT')} TPM</span></div>`).join('')+'<p class="note">Mediana em amostras de dadores, GTEx v8. TPM: transcritos por milhão.</p>':'<p class="note">Sem dados de expressão no GTEx.</p>'}</section>
@@ -315,6 +327,7 @@ function openPanel(g){PSEL=g;
  $('#px').onclick=closePanel;$('#pmap').onclick=()=>go('gene-'+g.n);$('#pcirc').onclick=()=>{location.hash='circular';selB(g)};
  $('#pmap').hidden=view==='map';$('#pcirc').hidden=view==='circ';
  panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const t=SYM.get(b.dataset.g);if(view==='circ')selB(t);else go('gene-'+t.n)});
+ GZP.glossify($('#pcur'));
  if(g.pc)live(g);
 }
 function closePanel(){PSEL=null;panel.classList.remove('on');document.body.classList.remove('pon');A.sel=null;Bv.sel=null}
@@ -392,7 +405,7 @@ function drawDetail(x,W,H,t){const c=A.c,d=detGeo(W),a=d.cx-d.L/2,v0=A.v0,v1=A.v
    if(on){x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(cx0-2,y-2,Math.max(cx1-cx0,2)+4,13)}
    x.fillStyle=on?'#fff':g.pc?INK:MUTE;x.textAlign='left';x.fillText(g.n,Math.max(x0,ra),y+23);x.globalAlpha=t;
    A.hits.push({x0:cx0-3,x1:Math.max(cx1,x0+lw)+3,y0:y-4,y1:y+27,g})}
-  if(hidden){x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='left';x.fillText(rL<560?'+'+hidden+' genes: aproxima-te ou abre a lista':'+'+hidden+' genes sem espaço: aproxima-te mais ou abre a lista',ra,bot+16)}
+  if(hidden){x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='left';x.fillText(rL<560?'+'+hidden+' genes: aproxima-te ou abre a lista':'+'+hidden+' genes sem espaço: aproxima-te mais ou abre a lista',ra,Math.max(bot+16,top+maxL*LH+14))}
   if(!vis.length){x.fillStyle=MUTE;x.font='14px Inter';x.textAlign='center';x.fillText('Sem genes anotados nesta região',ra+rL/2,top+40)}
   if(span<60000)helix(x,ra,rL,Math.min(bot-10,top+maxL*LH+20))}
  x.globalAlpha=1;
@@ -437,11 +450,11 @@ c1.addEventListener('pointerleave',()=>{tip1.style.display='none';if(A.mode==='k
 c1.addEventListener('dblclick',e=>{zoomAt(.35,rel(e)[0])});
 c1.addEventListener('keydown',e=>{const W=c1.clientWidth,cx=DW(W)/2;
  if(A.mode==='k'){if(e.key==='Enter'||e.key==='+'){e.preventDefault();enter(0)}return}
- if(e.key==='+'||e.key==='='){e.preventDefault();zoomAt(.5,cx)}else if(e.key==='-'){e.preventDefault();if(A.ts>=LEN[A.c]*.999)go('');else zoomAt(2,cx)}
- else if(e.key==='ArrowLeft'){e.preventDefault();pan(-80)}else if(e.key==='ArrowRight'){e.preventDefault();pan(80)}else if(e.key==='Escape'){go('')}});
+ if(e.key==='+'||e.key==='='){e.preventDefault();zoomAt(.5,cx)}else if(e.key==='-'){e.preventDefault();if(A.ts>=LEN[A.c]*.999)go('explorar');else zoomAt(2,cx)}
+ else if(e.key==='ArrowLeft'){e.preventDefault();pan(-80)}else if(e.key==='ArrowRight'){e.preventDefault();pan(80)}else if(e.key==='Escape'){go('explorar')}});
 $('#zin').onclick=()=>{if(A.mode==='k')go('chr-1');else zoomAt(.4,DW(c1.clientWidth)/2)};
-$('#zout').onclick=()=>{if(A.mode==='c'){if(A.ts>=LEN[A.c]*.999)go('');else zoomAt(2.5,DW(c1.clientWidth)/2)}};
-back1.onclick=()=>go('');
+$('#zout').onclick=()=>{if(A.mode==='c'){if(A.ts>=LEN[A.c]*.999)go('explorar');else zoomAt(2.5,DW(c1.clientWidth)/2)}};
+back1.onclick=()=>go('explorar');
 $('#ncb').onclick=()=>{showNC=!showNC;$('#ncb').setAttribute('aria-pressed',showNC);$('#ncb').classList.toggle('on',showNC);$('#ncb').textContent=showNC?'Só genes codificantes':'Mostrar genes não codificantes';rebuild();listKey=''};
 
 /* ---------- B: genoma circular ---------- */
@@ -537,12 +550,17 @@ $('#cg').innerHTML=CURIO.map(c=>`<div class="card"><div class="big">${esc(c.n)}<
 
 /* ---------- navegação ---------- */
 let view='map';
-function show(v){view=v;for(const id of['map','circ','trip','temas','sobre'])$('#v-'+id).classList.toggle('on',id===v);
- document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+const VIEWS=['home','basico','vida','lab','trad','etica','carr','glos','map','circ','trip','sobre'],PIL={map:'lab',circ:'lab',trip:'lab',trad:'lab'};
+function show(v){const was=view;view=v;for(const id of VIEWS)$('#v-'+id).classList.toggle('on',id===v);
+ const p=PIL[v]||v;document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.p===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ $('#load').hidden=!!M||!['map','circ','trip'].includes(v);
+ if(was!==v&&!['map','circ','trip','etica','glos'].includes(v)&&v!=='basico')$('#v-'+v).scrollTop=0;
+ document.title=v==='home'?'GeneZoom · genética para perceber a sério':'GeneZoom · '+($('#v-'+v).getAttribute('aria-label')||'');
  if(v!=='map'&&v!=='circ'&&PSEL)closePanel();if(v==='circ'&&PSEL&&!Bv.sel)closePanel();if(v==='map'&&PSEL&&!A.sel)closePanel()}
-function route(){if(!M)return;const h=decodeURIComponent(location.hash.slice(1));
- if(h==='circular')return show('circ');if(h==='percurso'){show('trip');ensureTrip();return}if(h==='temas')return show('temas');if(h==='sobre')return show('sobre');
- show('map');
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+ const pv=GZP.route(h);if(pv){if(PSEL)closePanel();show(pv);return}
+ if(!M){show(h==='circular'?'circ':h==='percurso'?'trip':'map');return}
+ if(h==='circular')return show('circ');if(h==='percurso'){show('trip');ensureTrip();return} show('map');
  if(h.startsWith('gene-')&&SYM.has(h.slice(5))){const g=SYM.get(h.slice(5));if(!g.pc&&!showNC)$('#ncb').click();if(THEME&&!THEME.g.includes(g.n))THEME=null;flyTo(g);openPanel(g);return}
  const ci=CH.indexOf(h.slice(4));if(h.startsWith('chr-')&&ci>=0){if(PSEL)closePanel();if(!(A.mode==='c'&&A.c===ci)){if(A.mode==='c'&&A.t>.5){leave();setTimeout(()=>enter(ci),reduce?0:450)}else enter(ci)}return}
  if(PSEL)closePanel();if(A.mode==='c')leave()}
@@ -553,22 +571,23 @@ $('#chrbar').addEventListener('click',e=>{const b=e.target.closest('button');if(
 
 /* ---------- pesquisa ---------- */
 const q=$('#q'),sug=$('#sug');let sl=[],si=0;
-function pick(o){sug.hidden=true;q.blur();if(o.theme){THEME=o.theme;go('gene-'+o.theme.g[0]);return}q.value=o.n;if(view==='circ'){if(!o.pc){go('gene-'+o.n);return}selB(o)}else go('gene-'+o.n)}
+function pick(o){sug.hidden=true;q.blur();if(o.link){q.value='';go(o.link);return}if(o.theme){THEME=o.theme;go('gene-'+o.theme.g[0]);return}q.value=o.n;if(view==='circ'){if(!o.pc){go('gene-'+o.n);return}selB(o)}else go('gene-'+o.n)}
 q.addEventListener('input',()=>{const v=q.value.trim(),n=norm(v),up=v.toUpperCase();if(n.length<1){sug.hidden=true;return}
  const th=n.length>=3?THEMES.filter(t=>norm(t.t+' '+t.k).includes(n)).slice(0,3).map(t=>({theme:t})):[];const out=[],seen=new Set(),add=g=>{if(g&&!seen.has(g.n)&&out.length<8){seen.add(g.n);out.push(g)}};
  add(SYM.get(up));for(const g of G)if(g.sy&&g.sy.toUpperCase().split(',').includes(up))add(g);
  G.filter(g=>g.n.startsWith(up)).sort((a,b)=>b.pc-a.pc||a.n.length-b.n.length||(b.cv||0)-(a.cv||0)).forEach(add);
  if(n.length>=4)for(const g of G){if(out.length>=8)break;if(g.dn.includes(n))add(g)}
- sl=[...th,...out];si=0;
- sug.innerHTML=sl.length?sl.map((o,i)=>o.theme?`<button class="${i?'':'on'}" data-i="${i}"><b>Tema: ${esc(o.theme.t)}</b><small>${esc(o.theme.g.join(', '))}</small></button>`:`<button class="${i?'':'on'}" data-i="${i}"><b>${esc(o.n)}</b> <span style="color:var(--mute);font-size:12.5px">cromossoma ${esc(CH[o.c])}</span><small>${esc(o.d||'')}</small></button>`).join(''):'<p>Nada encontrado. Experimenta o símbolo oficial (ex.: TP53) ou um tema.</p>';
+ sl=[...GZP.search(v),...th,...out].slice(0,10);si=0;
+ sug.innerHTML=sl.length?sl.map((o,i)=>o.link?`<button class="${i?'':'on'}" data-i="${i}"><b>${esc(o.label)}</b><small>${esc(o.sub)}</small></button>`:o.theme?`<button class="${i?'':'on'}" data-i="${i}"><b>Tema: ${esc(o.theme.t)}</b><small>${esc(o.theme.g.join(', '))}</small></button>`:`<button class="${i?'':'on'}" data-i="${i}"><b>${esc(o.n)}</b> <span style="color:var(--mute);font-size:12.5px">cromossoma ${esc(CH[o.c])}</span><small>${esc(o.d||'')}</small></button>`).join(''):'<p>Nada encontrado. Experimenta o símbolo oficial (ex.: TP53), um tema ou um conceito.</p>';
  sug.hidden=false;sug.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(sl[+b.dataset.i]))});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'&&sl[si]){e.preventDefault();pick(sl[si])}if(e.key==='Escape')sug.hidden=true;
  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sl.length){e.preventDefault();si=(si+(e.key==='ArrowDown'?1:sl.length-1))%sl.length;sug.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===si))}});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))sug.hidden=true});
 
 let lastT=performance.now();
-function loop(){const nt=performance.now();DT=Math.min(.1,(nt-lastT)/1000);lastT=nt;try{if(view==='map')drawA();else if(view==='circ')drawB();else if(view==='trip'&&window.GZTrip)GZTrip.frame()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+function loop(){const nt=performance.now();DT=Math.min(.1,(nt-lastT)/1000);lastT=nt;if(M)try{if(view==='map')drawA();else if(view==='circ')drawB();else if(view==='trip'&&window.GZTrip)GZTrip.frame()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 
+route();loop();
 (async()=>{try{
  const[m,t]=await Promise.all([fetch('data/meta.json').then(r=>r.json()),fetch('data/genes.tsv').then(r=>r.text())]);M=m;
  CH.forEach((c,i)=>{const bs=M.bands[c];LEN[i]=bs[bs.length-1][2];const a=bs.filter(b=>b[3]==='acen');CEN[i]=a.length?a[a.length-1][1]:LEN[i]*.4;ALL[i]=[];PC[i]=[]});
@@ -579,8 +598,8 @@ function loop(){const nt=performance.now();DT=Math.min(.1,(nt-lastT)/1000);lastT
  let mg=0,mc=0;for(let c=0;c<24;c++){const n=Math.ceil(LEN[c]/2e6),bins=Array.from({length:n},()=>[0,0]);for(const g of PC[c]){const i=Math.min(n-1,Math.floor(g.s/2e6));bins[i][0]++;bins[i][1]+=g.cv}
   bins.forEach(v=>{mg=Math.max(mg,v[0]);mc=Math.max(mc,v[1])});Bv.bins[c]=bins}Bv.maxG=mg;Bv.maxC=mc;
  window.GZ={M,LEN,CEN,CH,STAIN};
- $('#load').remove();route();loop();
-}catch(e){console.error(e);$('#load').textContent='Não foi possível carregar os dados do genoma. Recarrega a página.'}})();
+ $('#load').hidden=true;route();
+}catch(e){console.error(e);$('#load').hidden=false;$('#load').textContent='Não foi possível carregar os dados do genoma. Recarrega a página.'}})();
 }
 </script>
 </body>
