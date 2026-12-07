@@ -52,7 +52,8 @@ mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/14,1/1
 nt.links.new(tc.outputs['Object'],mp.inputs[0]); nt.links.new(mp.outputs[0],gr.inputs[0]); nt.links.new(gr.outputs[1] if len(gr.outputs)>1 else gr.outputs[0],cr.inputs[0]); nt.links.new(cr.outputs[0],em.inputs[0])
 nt.links.new(em.outputs[0],nt.nodes['Material Output'].inputs[0]); bo.data.materials.append(gm); bo.visible_shadow=False
 three_point(1.4)
-render('helix')
+import os
+if not os.environ.get('NORENDER'): render('helix')
 # GLB: modelo leve, com eixo vertical
 root.rotation_euler=(0,0,0)
 for o in objs:

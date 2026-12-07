@@ -14,7 +14,7 @@ def octamer(M4, tag):
         base=side*math.pi
         layout+= [('H3',base+0.0,z*.55),('H4',base+.9,z*.8),('H2A',base+1.9,z),('H2B',base+2.7,z*.9)]
     for h,a,z in layout:
-        mb=bpy.data.metaballs.new(f'{tag}{h}{a:.1f}'); mb.resolution=.16; mb.render_resolution=.12; mb.threshold=.6
+        mb=bpy.data.metaballs.new(f'{tag}{h}{a:.1f}'); mb.resolution=.22; mb.render_resolution=.12; mb.threshold=.6
         cx,cy=2.15*math.cos(a),2.15*math.sin(a)
         for k in range(7):
             e=mb.elements.new(); e.radius=1.25+rng.random()*.35
@@ -51,5 +51,15 @@ for k,(loc,rot) in enumerate([]):  # sem vizinhos: deixa espaço para texto
 glow_backdrop((3,60,-4),45,(.12,.18,.40))
 cam=camera((12,-22,27),(.3,1,0),lens=55,dof=(37.,1.8))
 three_point(3.)
-render('nucleosome')
-export_glb('nucleosome', allobjs)
+import os
+if not os.environ.get('NORENDER'): render('nucleosome')
+# metaballs não passam para glTF: converter cada família em malha
+dg=bpy.context.evaluated_depsgraph_get(); out=[]
+for o in allobjs:
+    if o.type=='META':
+        me=bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+        if len(me.vertices)==0: continue
+        n=link(bpy.data.objects.new(o.name+'_malha',me)); n.matrix_world=o.matrix_world; n.data.materials.append(o.data.materials[0]); out.append(n)
+        for p in me.polygons: p.use_smooth=True
+    else: out.append(o)
+export_glb('nucleosome', out)

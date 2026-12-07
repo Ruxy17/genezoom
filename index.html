@@ -34,7 +34,9 @@ nav a:hover{color:var(--ink)}
 .sug button:hover,.sug button.on{background:var(--bg3)}.sug small{color:var(--mute);display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sug p{margin:0;padding:12px 14px;color:var(--mute)}
 main{position:relative;height:calc(100% - 60px)}
-.view{position:absolute;inset:0;display:none}.view.on{display:block}
+.view{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(.985);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}.view.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+/* fundo como nos renders do Blender: luz azul ao centro, vinheta escura */
+#mapwrap,#v-circ{background:radial-gradient(ellipse 70% 65% at 55% 48%,#16224d 0%,#0b1230 45%,#070b17 85%)}
 canvas.full{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
 .btn{font:500 14px Inter;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:42px;cursor:pointer;white-space:nowrap}
 .btn:hover{border-color:#3a4a80}.btn.ic{width:42px;padding:0;font-size:20px}.btn.on{border-color:var(--cy);color:var(--cy)}
@@ -46,10 +48,13 @@ canvas.full{position:absolute;inset:0;width:100%;height:100%;touch-action:none;o
 #mapwrap{position:absolute;inset:46px 0 0 0}
 .cap{position:absolute;left:18px;top:14px;max-width:560px;color:var(--mute);font-size:14px;pointer-events:none;transition:opacity .3s}
 .cap h1{color:var(--ink);font-size:clamp(22px,3vw,30px);margin-bottom:6px}
-.tools{position:absolute;left:14px;bottom:14px;right:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.tools{position:absolute;left:14px;bottom:14px;right:14px;transition:right .35s;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
 .tools>*{pointer-events:auto}
 .lvl{font-size:13px;color:var(--mute);margin-left:4px;font-variant-numeric:tabular-nums}.lvl b{color:var(--cy);font-weight:600}
-.legend{position:absolute;right:16px;bottom:70px;font-size:12px;color:var(--mute);display:flex;gap:14px;pointer-events:none;transition:right .35s}
+.legend{position:absolute;right:16px;bottom:70px;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 14px;pointer-events:none;transition:right .35s,opacity .3s;max-width:calc(100% - 32px);justify-content:flex-end}
+.pon #leg1{right:404px}.pon .tools{right:404px}
+#leg2{left:18px;right:auto;bottom:18px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px}
+#leg2.row{flex-direction:row;left:16px;right:16px;justify-content:center}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .tip{position:absolute;pointer-events:none;background:#0d1326f2;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;white-space:nowrap;z-index:5}
 .glist{position:absolute;left:14px;bottom:66px;width:min(380px,calc(100% - 28px));max-height:50%;overflow:auto;background:#0d1326f4;border:1px solid var(--line);border-radius:14px;padding:6px;display:none}
@@ -103,14 +108,16 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
 .labels3{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lab3{position:absolute;left:0;top:0;font:600 12.5px Inter;color:var(--ink);background:#070b17c8;border:1px solid #2a3866;padding:3px 9px;border-radius:999px;white-space:nowrap;margin:-12px 0 0 10px;opacity:0}
 .lab3::before{content:"";position:absolute;left:-10px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px #070b17}
+.lab3.left::before{left:auto;right:-10px}
 .lab3.letter{background:none;border:0;font:700 16px Sora;margin:-11px 0 0 -6px;padding:0;text-shadow:0 1px 4px #000}.lab3.letter::before{display:none}
 .tcard{position:absolute;left:max(4vw,16px);bottom:7vh;width:min(460px,calc(100% - 32px));background:#0d1326e8;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .tcard .k{font-size:12.5px;color:var(--mute);margin-bottom:4px}
 .tcard h2{font-size:26px;margin:0 0 8px}
 .tcard p{margin:0;color:#d3d9ee}.tcard .num{color:var(--am);font-weight:600}
-.rail{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px}
+.rail{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;background:#070b17b8;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;padding:6px 8px}
 .rail button{font:500 13px Inter;color:var(--mute);background:none;border:0;text-align:right;cursor:pointer;padding:6px 4px;min-height:34px}
 .rail button.on{color:var(--ink)}.rail button.on::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cy);margin-left:8px}
+.prog{height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}.prog i{display:block;height:100%;background:var(--cy);transition:width .3s}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);z-index:50;background:var(--bg)}
 .sr{position:absolute;left:-9999px}
 @media(max-width:760px){
@@ -120,7 +127,7 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
  .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:60%;transform:translateY(110%)}
 }
 
-@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+@media(prefers-reduced-motion:reduce){.panel,.view{transition:none}}
 </style>
 </head>
 <body>
@@ -199,6 +206,8 @@ button.card{cursor:pointer}button.card:hover{border-color:var(--cy)}
    <p class="lead" style="margin-bottom:24px">Uma plataforma educativa em português para explorar o genoma humano, pensada para quem tem 14 anos ou mais.</p>
    <h2>De onde vêm os dados</h2>
    <p>Bandas citogenéticas e coordenadas dos genes: genoma de referência GRCh38, <a href="https://www.ensembl.org">Ensembl</a> 110. Expressão por tecido: <a href="https://gtexportal.org">GTEx</a> v8 (mediana de TPM). Variantes clínicas: <a href="https://www.ncbi.nlm.nih.gov/clinvar/">ClinVar</a> (dezembro de 2024), só variantes patogénicas ou provavelmente patogénicas com revisão por vários submissores sem conflito, painel de peritos ou guideline. Genes parceiros: vias biológicas da <a href="https://www.wikipathways.org">WikiPathways</a>. Função da proteína ao vivo: <a href="https://www.uniprot.org">UniProt</a>. Rede de interações: <a href="https://string-db.org">STRING</a>. Ficheiros pré-processados pelo projeto <a href="https://github.com/eweitz/ideogram">Ideogram.js</a> (licença MIT).</p>
+   <h2>Imagens 3D</h2>
+   <p>Os modelos 3D do percurso (célula, nucleossoma e dupla hélice) foram criados com o <a href="https://www.blender.org">Blender</a> e são mostrados com <a href="https://threejs.org">three.js</a> (licença MIT). São representações simplificadas: proporções e formas são ilustrativas.</p>
    <h2>Aviso</h2>
    <p>Este site é educativo. Não serve para interpretar resultados de testes genéticos; para isso, fala com um médico geneticista ou um aconselhador genético.</p>
   </div>
@@ -217,6 +226,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>Math.round(n).toLocaleString('pt-PT');
 const fbp=b=>b>=1e6?(b/1e6).toLocaleString('pt-PT',{maximumFractionDigits:1})+' Mb':b>=1e3?(b/1e3).toLocaleString('pt-PT',{maximumFractionDigits:1})+' kb':b+' pb';
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+let DT=1/60;const K=r=>reduce?1:1-Math.exp(-DT*r);
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const ensg=id=>'ENSG'+String(id).padStart(11,'0');
 
@@ -269,12 +279,16 @@ function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(cv.
 function chrPath(x,a,L,T,cx){const r=T/2,w=Math.min(T*.7,L*.06),p=T*.22,b=a+L;cx=Math.max(a+r+w,Math.min(b-r-w,cx));
  x.beginPath();x.moveTo(a+r,-r);x.lineTo(cx-w,-r);x.quadraticCurveTo(cx,-r+p*2.2,cx+w,-r);x.lineTo(b-r,-r);x.arc(b-r,0,r,-Math.PI/2,Math.PI/2);
  x.lineTo(cx+w,r);x.quadraticCurveTo(cx,r-p*2.2,cx-w,r);x.lineTo(a+r,r);x.arc(a+r,0,r,Math.PI/2,Math.PI*1.5);x.closePath()}
+/* Sombreado cilíndrico: luz de cima, sombra por baixo e brilho especular, como nos modelos do Blender */
+function shade(x,a,L,T){const r=T/2,g=x.createLinearGradient(0,-r,0,r);
+ g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(.18,'rgba(255,255,255,.42)');g.addColorStop(.32,'rgba(255,255,255,.08)');g.addColorStop(.62,'rgba(10,8,40,.05)');g.addColorStop(1,'rgba(10,8,40,.62)');
+ x.fillStyle=g;x.fillRect(a,-r,L,T)}
 function drawChr(x,c,a,L,T,glow){const s=L/LEN[c];x.save();chrPath(x,a,L,T,a+CEN[c]*s);
- if(glow){x.shadowColor=CY;x.shadowBlur=18;x.fillStyle='#000';x.fill();x.shadowBlur=0}x.clip();
+ x.shadowColor=glow?CY:'rgba(0,0,0,.6)';x.shadowBlur=glow?20:T*.9;x.shadowOffsetY=glow?0:T*.35;x.fillStyle='#1b2450';x.fill();x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;x.clip();
  for(const b of M.bands[CH[c]]){x.fillStyle=STAIN[b[3]]||'#888';x.fillRect(a+b[1]*s,-T,Math.max((b[2]-b[1])*s,.6),2*T)}
- x.restore();x.save();chrPath(x,a,L,T,a+CEN[c]*s);x.strokeStyle='#ffffff30';x.lineWidth=1;x.stroke();x.restore()}
+ shade(x,a,L,T);x.restore();x.save();chrPath(x,a,L,T,a+CEN[c]*s);x.strokeStyle='#c9b8ff40';x.lineWidth=1;x.stroke();x.restore()}
 function drawSeg(x,c,a,L,T,v0,v1){const s=L/(v1-v0);x.save();x.beginPath();x.roundRect(a,-T/2,L,T,v0<=0||v1>=LEN[c]?T/2:6);x.clip();
- for(const b of M.bands[CH[c]]){if(b[2]<v0||b[1]>v1)continue;x.fillStyle=STAIN[b[3]]||'#888';x.fillRect(a+(b[1]-v0)*s,-T,Math.max((b[2]-b[1])*s,.6),2*T)}x.restore()}
+ for(const b of M.bands[CH[c]]){if(b[2]<v0||b[1]>v1)continue;x.fillStyle=STAIN[b[3]]||'#888';x.fillRect(a+(b[1]-v0)*s,-T,Math.max((b[2]-b[1])*s,.6),2*T)}shade(x,a,L,T);x.restore()}
 
 /* ---------- ficha do gene (partilhada) ---------- */
 const panel=$('#panel');let PSEL=null,THEME=null;
@@ -297,13 +311,13 @@ function openPanel(g){PSEL=g;
  <section><h3>Saber mais</h3><p class="note" style="margin-bottom:8px">chr${esc(CH[g.c])}:${fmt(g.s)}–${fmt(g.e)} (GRCh38)${g.sy?` · também conhecido como ${esc(g.sy.split(',').join(', '))}`:''}</p>
  <div class="links"><a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${ensg(g.id)}" target="_blank" rel="noopener">Ensembl</a><a href="https://www.ncbi.nlm.nih.gov/gene/?term=${q}%5Bsym%5D+AND+human%5Borgn%5D" target="_blank" rel="noopener">NCBI Gene</a><a href="https://www.uniprot.org/uniprotkb?query=gene_exact:${q}+AND+organism_id:9606" target="_blank" rel="noopener">UniProt</a><a href="https://gtexportal.org/home/gene/${q}" target="_blank" rel="noopener">GTEx</a><a href="https://www.ncbi.nlm.nih.gov/clinvar/?term=${q}%5Bgene%5D" target="_blank" rel="noopener">ClinVar</a><a href="https://string-db.org/cgi/network?identifiers=${q}&species=9606" target="_blank" rel="noopener">STRING</a></div></section>
  <p class="note" style="margin-top:8px">Conteúdo educativo. Não serve para interpretar resultados de testes genéticos.</p>`;
- panel.classList.add('on');panel.scrollTop=0;
+ panel.classList.add('on');document.body.classList.add('pon');panel.scrollTop=0;
  $('#px').onclick=closePanel;$('#pmap').onclick=()=>go('gene-'+g.n);$('#pcirc').onclick=()=>{location.hash='circular';selB(g)};
  $('#pmap').hidden=view==='map';$('#pcirc').hidden=view==='circ';
  panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const t=SYM.get(b.dataset.g);if(view==='circ')selB(t);else go('gene-'+t.n)});
  if(g.pc)live(g);
 }
-function closePanel(){PSEL=null;panel.classList.remove('on');A.sel=null;Bv.sel=null}
+function closePanel(){PSEL=null;panel.classList.remove('on');document.body.classList.remove('pon');A.sel=null;Bv.sel=null}
 async function live(g){const box=$('#live');
  try{const r=await fetch(`https://rest.uniprot.org/uniprotkb/search?query=gene_exact:${encodeURIComponent(g.n)}+AND+organism_id:9606+AND+reviewed:true&fields=accession,cc_function&format=json&size=1`);
   const j=await r.json(),e=j.results&&j.results[0];if(PSEL!==g)return;const f=e&&e.comments&&e.comments.find(c=>c.commentType==='FUNCTION');
@@ -311,7 +325,7 @@ async function live(g){const box=$('#live');
  catch(err){if(PSEL===g)box.innerHTML=`<p class="note">Não foi possível contactar a UniProt. Abre a <a href="https://www.uniprot.org/uniprotkb?query=gene_exact:${encodeURIComponent(g.n)}+AND+organism_id:9606+AND+reviewed:true" target="_blank" rel="noopener">ficha na UniProt</a>.</p>`}}
 
 /* ---------- A: mapa contínuo ---------- */
-const A={mode:'k',t:0,tt:0,c:0,v0:0,v1:1,tc:0,ts:1,q:[],hover:-1,hits:[],sel:null,drag:null,ptr:new Map(),pinch:null,vis:[]};
+const A={hv:new Float32Array(24),vx:0,mode:'k',t:0,tt:0,c:0,v0:0,v1:1,tc:0,ts:1,q:[],hover:-1,hits:[],sel:null,drag:null,ptr:new Map(),pinch:null,vis:[]};
 const c1=$('#c1'),lvl1=$('#lvl1'),back1=$('#back1'),tip1=$('#tip1'),glist=$('#glist'),listb=$('#listb');
 const MAR=W=>W<700?16:60;
 const nicew=(span,px)=>{const r=span/Math.max(2,Math.floor(px/95)),p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
@@ -330,15 +344,16 @@ function nice(span){const r=span/7,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/
 function tl(p,st){const d=Math.max(0,-Math.floor(Math.log10(st/1e6)));return(p/1e6).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+' Mb'}
 
 function drawA(){const[x,W,H]=fit(c1);x.clearRect(0,0,W,H);
- A.t+=(A.tt-A.t)*(reduce?1:.12);if(Math.abs(A.tt-A.t)<.002)A.t=A.tt;const t=ease(A.t);
+ A.t+=(A.tt-A.t)*K(6.5);A.fr=(A.fr||0)+1;for(let c=0;c<24;c++){A.hv[c]+=((A.hover===c&&A.mode==='k'?1:0)-A.hv[c])*K(12)}if(Math.abs(A.tt-A.t)<.002)A.t=A.tt;const t=ease(A.t);
  if(A.mode==='c'){const qa=A.q.length&&A.t>.9;if(qa){A.tc=A.q[0].c;A.ts=A.q[0].s}
-  let cc=(A.v0+A.v1)/2,s=A.v1-A.v0;const k=reduce?1:.14;cc+=(A.tc-cc)*k;s=Math.exp(Math.log(s)+(Math.log(A.ts)-Math.log(s))*k);
+  let cc=(A.v0+A.v1)/2,s=A.v1-A.v0;const k=K(8);cc+=(A.tc-cc)*k;s=Math.exp(Math.log(s)+(Math.log(A.ts)-Math.log(s))*k);
   if(qa&&Math.abs(Math.log(s/A.ts))<.02&&Math.abs(cc-A.tc)<s*.01)A.q.shift();
+  if(!A.drag&&Math.abs(A.vx)>.5&&!reduce){pan(A.vx*DT*60);A.vx*=Math.exp(-DT*5)}else if(!A.drag)A.vx=0;
   s=Math.min(s,LEN[A.c]);cc=Math.max(s/2,Math.min(LEN[A.c]-s/2,cc));A.v0=cc-s/2;A.v1=cc+s/2}
  A.hits=[];
  for(let c=0;c<24;c++){const k=kGeo(c,W,H);let g=k,al=1-t;
   if(c===A.c&&t>0){const d=detGeo(W);g={cx:k.cx+(d.cx-k.cx)*t,cy:k.cy+(d.cy-k.cy)*t,L:k.L+(d.L-k.L)*t,T:k.T+(d.T-k.T)*t,ang:k.ang*(1-t)};al=1}
-  if(al<=.01)continue;x.save();x.globalAlpha=al;x.translate(g.cx,g.cy);x.rotate(g.ang);drawChr(x,c,-g.L/2,g.L,g.T,A.hover===c&&A.mode==='k');
+  if(al<=.01)continue;const hv=A.hv[c]*(1-t);x.save();x.globalAlpha=al;x.translate(g.cx,g.cy-hv*4);x.rotate(g.ang);x.scale(1+hv*.06,1+hv*.06);drawChr(x,c,-g.L/2,g.L,g.T,hv>.5);
   if(A.sel&&A.sel.c===c){const px=-g.L/2+(A.sel.s+A.sel.e)/2/LEN[c]*g.L,pr=g.T*.75+Math.sin(performance.now()/300)*2*(reduce?0:1);x.beginPath();x.arc(px,0,pr,0,7);x.strokeStyle=CY;x.lineWidth=2.5;x.stroke()}
   x.restore();
   if(t<.5){x.globalAlpha=1-t*2;x.fillStyle=A.hover===c?CY:MUTE;x.font='600 13px Inter';x.textAlign='center';x.fillText(CH[c],k.cx,k.ly);x.globalAlpha=1}}
@@ -351,12 +366,12 @@ function drawDetail(x,W,H,t){const c=A.c,d=detGeo(W),a=d.cx-d.L/2,v0=A.v0,v1=A.v
  x.fillStyle='#3be3d014';x.beginPath();x.moveTo(w0,d.cy+14);x.lineTo(w1,d.cy+14);x.lineTo(ra+rL,rt);x.lineTo(ra,rt);x.fill();
  x.save();x.translate(0,rt+rh/2);drawSeg(x,c,ra,rL,rh,v0,v1);x.restore();
  const st=nicew(span,rL),ry=rt+rh+16;x.fillStyle=MUTE;x.strokeStyle='#ffffff30';x.font='12px Inter';x.textAlign='center';
- for(let p=Math.ceil(v0/st)*st;p<=v1;p+=st){const px=ra+(p-v0)/span*rL;x.beginPath();x.moveTo(px,ry);x.lineTo(px,ry+6);x.stroke();x.fillText(tl(p,st),px,ry+19)}
+ let lastR=-1e9;for(let p=Math.ceil(v0/st)*st;p<=v1;p+=st){const px=ra+(p-v0)/span*rL,lb=tl(p,st),hw=x.measureText(lb).width/2,lx=Math.max(hw+2,Math.min(W-hw-2,px));x.beginPath();x.moveTo(px,ry);x.lineTo(px,ry+6);x.stroke();if(lx-hw>lastR+8){x.fillText(lb,lx,ry+19);lastR=lx+hw}}
  x.font='600 12px Inter';
  for(const b of M.bands[CH[c]]){if(b[2]<v0||b[1]>v1)continue;const p0=ra+(Math.max(b[1],v0)-v0)/span*rL,p1=ra+(Math.min(b[2],v1)-v0)/span*rL;
   if(p1-p0>x.measureText(b[0]).width+10){x.fillStyle=/gpos(75|100)|acen/.test(b[3])?'#fff':'#1a2350';x.fillText(b[0],(p0+p1)/2,rt+rh/2+4)}}
  const L=span>40e6?'Cromossoma':span>3e6?'Banda':span>250e3?'Região':'Gene';
- const gs=BY[c],top=ry+36,bot=H-74;let lo=0,hi=gs.length;while(lo<hi){const mm=(lo+hi)>>1;if(gs[mm].s<v0-2.5e6)lo=mm+1;else hi=mm}
+ const tb=$('.tools').getBoundingClientRect(),cb=c1.getBoundingClientRect(),gs=BY[c],top=ry+36,bot=Math.min(H-74,tb.top-cb.top-34);let lo=0,hi=gs.length;while(lo<hi){const mm=(lo+hi)>>1;if(gs[mm].s<v0-2.5e6)lo=mm+1;else hi=mm}
  const vis=[];for(let i=lo;i<gs.length&&gs[i].s<=v1;i++){const g=gs[i];if(g.e>=v0)vis.push(g)}A.vis=vis;
  lvl1.innerHTML=`Nível: <b>${L}</b> · ${fbp(Math.round(span))} · ${esc(CH[c]+band(c,(v0+v1)/2))} · ${fmt(vis.length)} genes`;
  const X=p=>ra+(p-v0)/span*rL,col=g=>g.cv>0?MG:g.pc?CY:NC;
@@ -364,7 +379,7 @@ function drawDetail(x,W,H,t){const c=A.c,d=detGeo(W),a=d.cx-d.L/2,v0=A.v0,v1=A.v
   const bw=3,n=Math.ceil(rL/bw),cnt=new Float32Array(n),cl=new Float32Array(n);for(const g of vis){const i=Math.floor((X(g.s)-ra)/bw);if(i>=0&&i<n){cnt[i]++;if(g.cv>0)cl[i]++}}
   let mx=0;for(const v of cnt)mx=Math.max(mx,v);const hh=Math.max(40,Math.min(160,bot-top-90)),base=top+30+hh;
   for(let i=0;i<n;i++){const h=cnt[i]/mx*hh;x.fillStyle='#3be3d0aa';x.fillRect(ra+i*bw,base-h,bw-1,h);const h2=cl[i]/mx*hh;x.fillStyle=MG;x.fillRect(ra+i*bw,base-h2,bw-1,h2)}
-  x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='left';x.fillText('Muitos genes nesta janela: aproxima-te para os ver um a um. Alguns destaques:',ra,top+12);
+  x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='left';x.fillText(rL<560?'Muitos genes aqui. Aproxima-te para os ver.':'Muitos genes nesta janela: aproxima-te para os ver um a um. Alguns destaques:',ra,top+12);
   const pins=[...vis].sort((p,q)=>(q.cv||0)-(p.cv||0)).slice(0,50);if(A.sel&&A.sel.c===c&&A.sel.e>=v0&&A.sel.s<=v1)pins.unshift(A.sel);const used=[];let k=0;x.font='600 13px Inter';
   for(const g of pins){if(k>=16)break;const px=X((g.s+g.e)/2),w=x.measureText(g.n).width+14;if(used.some(u=>Math.abs(u-px)<w))continue;used.push(px);k++;
    const ly=base+24+(k%2)*22;x.strokeStyle='#ff5c9f88';x.beginPath();x.moveTo(px,base);x.lineTo(px,ly-12);x.stroke();x.fillStyle=g===A.sel?CY:INK;x.textAlign='center';x.fillText(g.n,px,ly);A.hits.push({x0:px-w/2,x1:px+w/2,y0:ly-14,y1:ly+4,g})}
@@ -372,12 +387,12 @@ function drawDetail(x,W,H,t){const c=A.c,d=detGeo(W),a=d.cx-d.L/2,v0=A.v0,v1=A.v
   const order=A.sel&&vis.includes(A.sel)?[A.sel,...vis.filter(g=>g!==A.sel)]:vis;const placed=[];
   for(const g of order){const x0=X(g.s),x1=Math.max(X(g.e),x0+2),lw=x.measureText(g.n).width,end=Math.max(x1,x0+lw)+8;
    let l=-1;for(let i=0;i<maxL;i++){if(!(lanes[i]||[]).some(([s,e])=>x0<e&&end>s)){l=i;break}}if(l<0){hidden++;continue}(lanes[l]=lanes[l]||[]).push([x0,end]);placed.push([g,l,x0,x1,lw])}
-  for(const[g,l,x0,x1,lw]of placed){const y=top+l*LH,on=g===A.sel;x.globalAlpha=t*(A.sel&&!on?.6:1);x.fillStyle=col(g);
-   const cx0=Math.max(x0,ra-4),cx1=Math.min(x1,ra+rL+4);x.fillRect(cx0,y,Math.max(cx1-cx0,2),9);
+  for(const[g,l,x0,x1,lw]of placed){const ty=top+l*LH,on=g===A.sel;if(g._f!==A.fr-1){g._y=ty;g._a=0}g._f=A.fr;g._y+=(ty-g._y)*K(10);g._a+=(1-g._a)*K(7);const y=g._y;x.globalAlpha=t*g._a*(A.sel&&!on?.6:1);x.fillStyle=col(g);
+   const cx0=Math.max(x0,ra-4),cx1=Math.min(x1,ra+rL+4);x.beginPath();x.roundRect(cx0,y,Math.max(cx1-cx0,2),9,3);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.fillRect(cx0+1,y+1.5,Math.max(cx1-cx0-2,1),2);
    if(on){x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(cx0-2,y-2,Math.max(cx1-cx0,2)+4,13)}
    x.fillStyle=on?'#fff':g.pc?INK:MUTE;x.textAlign='left';x.fillText(g.n,Math.max(x0,ra),y+23);x.globalAlpha=t;
    A.hits.push({x0:cx0-3,x1:Math.max(cx1,x0+lw)+3,y0:y-4,y1:y+27,g})}
-  if(hidden){x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='left';x.fillText('+'+hidden+' genes sem espaço: aproxima-te mais ou abre a lista',ra,bot+16)}
+  if(hidden){x.fillStyle=MUTE;x.font='13px Inter';x.textAlign='left';x.fillText(rL<560?'+'+hidden+' genes: aproxima-te ou abre a lista':'+'+hidden+' genes sem espaço: aproxima-te mais ou abre a lista',ra,bot+16)}
   if(!vis.length){x.fillStyle=MUTE;x.font='14px Inter';x.textAlign='center';x.fillText('Sem genes anotados nesta região',ra+rL/2,top+40)}
   if(span<60000)helix(x,ra,rL,Math.min(bot-10,top+maxL*LH+20))}
  x.globalAlpha=1;
@@ -402,13 +417,13 @@ c1.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=rel(e);
  if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){pan(e.deltaX);return}
  if(A.ts>=LEN[A.c]*.999&&e.deltaY>0&&A.t>.95){leave();return}
  zoomAt(Math.exp(e.deltaY*(e.ctrlKey?.01:.0022)),px)},{passive:false});
-c1.addEventListener('pointerdown',e=>{A.ptr.set(e.pointerId,rel(e));c1.setPointerCapture(e.pointerId);
+c1.addEventListener('pointerdown',e=>{A.vx=0;A.ptr.set(e.pointerId,rel(e));c1.setPointerCapture(e.pointerId);
  if(A.ptr.size===2){const[p,q]=[...A.ptr.values()];A.pinch={d:Math.hypot(p[0]-q[0],p[1]-q[1])};A.drag=null}
  else{const[px,py]=rel(e);A.drag={x:e.clientX,tc:A.tc,moved:0,px,py}}});
 c1.addEventListener('pointermove',e=>{const[px,py]=rel(e);
  if(A.ptr.has(e.pointerId))A.ptr.set(e.pointerId,[px,py]);
  if(A.pinch&&A.ptr.size===2){const[p,q]=[...A.ptr.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(A.mode==='c'){zoomAt(A.pinch.d/d,(p[0]+q[0])/2)}else if(d/A.pinch.d>1.3){const c=hitK((p[0]+q[0])/2,(p[1]+q[1])/2);if(c>=0)enter(c)}A.pinch.d=d;return}
- if(A.drag&&A.mode==='c'){const dx=e.clientX-A.drag.x;A.drag.moved=Math.max(A.drag.moved,Math.abs(dx));if(A.drag.moved>4){const r=c1.getBoundingClientRect();A.q=[];A.tc=A.drag.tc-dx/(DW(r.width)-2*MAR(r.width))*A.ts}}
+ if(A.drag&&A.mode==='c'){const dx=e.clientX-A.drag.x;A.drag.moved=Math.max(A.drag.moved,Math.abs(dx));if(A.drag.moved>4){const r=c1.getBoundingClientRect();A.q=[];A.tc=A.drag.tc-dx/(DW(r.width)-2*MAR(r.width))*A.ts;A.tc=Math.max(A.ts/2,Math.min(LEN[A.c]-A.ts/2,A.tc));A.vx=-(e.clientX-(A.drag.lx??A.drag.x));A.drag.lx=e.clientX}}
  if(A.mode==='k'){A.hover=hitK(px,py);c1.style.cursor=A.hover>=0?'zoom-in':'default';tip1.style.display='none'}
  else{const h=A.hits.find(h=>px>h.x0&&px<h.x1&&py>h.y0&&py<h.y1);c1.style.cursor=h?'pointer':A.drag?'grabbing':'grab';
   if(h&&!A.drag&&e.pointerType==='mouse'){tip1.style.display='block';tip1.textContent=h.g.n+' · '+(h.g.d||'');tip1.style.left=Math.min(px+14,c1.clientWidth-260)+'px';tip1.style.top=(py+14)+'px'}else tip1.style.display='none'}});
@@ -435,37 +450,66 @@ const c2=$('#c2'),tip2=$('#tip2');
 function layoutB(){const gap=.012,av=Math.PI*2-gap*24,w=LEN.map((l,i)=>l*(i===Bv.exp?Bv.k:1)),ws=w.reduce((s,v)=>s+v,0);let a=Bv.off;const seg=[];
  for(let i=0;i<24;i++){const da=w[i]/ws*av;seg.push([a,a+da]);a+=da+gap}return seg}
 const angOf=(seg,c,p)=>seg[c][0]+(seg[c][1]-seg[c][0])*p/LEN[c];
-function drawB(){const[x,W,H]=fit(c2);x.clearRect(0,0,W,H);const nar=W<=760,pw=PSEL&&!nar?392:0,cx=(W-pw)/2+(!nar&&!pw?60:0);let cy=H/2+(nar?0:10),R=Math.max(110,Math.min(W-pw,H)/2-(nar?40:66));if(nar&&PSEL){R=Math.max(70,Math.min(W/2-34,H*.2));cy=R+36}
- $('#cap2').style.opacity=Bv.exp>=0||PSEL?0:1;
- Bv.k+=(Bv.tk-Bv.k)*(reduce?1:.1);Bv.off+=(Bv.toff-Bv.off)*(reduce?1:.1);
+function fitFont(x,txt,w,max,min,wt,fam){x.font=wt+' '+max+'px '+fam;const m=x.measureText(txt).width;const f=m>w?Math.max(min,max*w/m):max;x.font=wt+' '+f+'px '+fam;return f}
+const hitR=(a,b)=>a.x0<b.x1&&a.x1>b.x0&&a.y0<b.y1&&a.y1>b.y0;
+function drawB(){const[x,W,H]=fit(c2);x.clearRect(0,0,W,H);
+ const nar=W<=760,pw=PSEL&&!nar?392:0,aw=W-pw,cap=$('#cap2'),leg=$('#leg2');
+ // coluna própria para o título e a legenda em ecrãs largos; o círculo nunca fica por baixo do texto
+ const side=!nar&&aw>=980?Math.min(400,Math.round(aw*.3)):0,bres=side||nar?0:44;
+ cap.style.maxWidth=side?(side-36)+'px':'';leg.classList.toggle('row',!side);
+ cap.style.opacity=side&&Bv.exp<0&&!PSEL?1:0;
+ const cx=side+(aw-side)/2;let cy=(H-bres)/2+(nar?0:4),R=Math.max(100,Math.min(aw-side,H-bres)/2-(nar?46:72));if(nar&&PSEL){R=Math.max(70,Math.min(W/2-34,H*.2));cy=R+36}
+ Bv.k+=(Bv.tk-Bv.k)*K(5);Bv.off+=(Bv.toff-Bv.off)*K(5);
  if(Bv.exp>=0){const s0=layoutB(),mid=(s0[Bv.exp][0]+s0[Bv.exp][1])/2;Bv.toff=Bv.off+(-Math.PI/2-mid)}
- const seg=layoutB();Bv.seg=seg;Bv.geo={cx,cy,R};Bv.labels=[];const r0=R*.80,r1=R*.88;
- for(let c=0;c<24;c++){const[a0,a1]=seg[c];x.globalAlpha=Bv.exp>=0&&c!==Bv.exp?.45:1;
+ const seg=layoutB();Bv.seg=seg;Bv.geo={cx,cy,R};Bv.labels=[];const r0=R*.80,r1=R*.88,busy=[];
+ // anel com relevo: luz por fora, sombra por dentro
+ const rg=x.createRadialGradient(cx,cy,r0,cx,cy,r1);rg.addColorStop(0,'rgba(10,8,40,.55)');rg.addColorStop(.35,'rgba(255,255,255,.04)');rg.addColorStop(.62,'rgba(255,255,255,.38)');rg.addColorStop(.8,'rgba(255,255,255,.08)');rg.addColorStop(1,'rgba(10,8,40,.45)');
+ x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=R*.05;x.beginPath();x.arc(cx,cy,r1,0,7);x.arc(cx,cy,r0,7,0,true);x.fillStyle='#10163a';x.fill();x.restore();
+ for(let c=0;c<24;c++){const[a0,a1]=seg[c],dim=Bv.exp>=0&&c!==Bv.exp;x.globalAlpha=dim?.45:1;
   for(const b of M.bands[CH[c]]){const s=angOf(seg,c,b[1]),e=angOf(seg,c,b[2]);x.beginPath();x.arc(cx,cy,r1,s,e+.0004);x.arc(cx,cy,r0,e+.0004,s,true);x.closePath();x.fillStyle=STAIN[b[3]];x.fill()}
+  x.beginPath();x.arc(cx,cy,r1,a0,a1);x.arc(cx,cy,r0,a1,a0,true);x.closePath();x.fillStyle=rg;x.fill();
   const bins=Bv.bins[c];for(let i=0;i<bins.length;i++){const s=angOf(seg,c,i*2e6),e=angOf(seg,c,Math.min((i+1)*2e6,LEN[c]));
    const h=bins[i][0]/Bv.maxG*R*.13;if(h>0){x.beginPath();x.arc(cx,cy,R*.9+h,s,e);x.arc(cx,cy,R*.9,e,s,true);x.fillStyle='#3be3d0cc';x.fill()}
-   const h2=Math.log1p(bins[i][1])/Math.log1p(Bv.maxC)*R*.14;if(h2>0){x.beginPath();x.arc(cx,cy,r0-3,s,e);x.arc(cx,cy,r0-3-h2,e,s,true);x.fillStyle='#ff5c9fcc';x.fill()}}
-  const m=(a0+a1)/2,lr=R*1.06+(c===Bv.exp?R*.08:0);x.fillStyle=c===Bv.exp?CY:MUTE;x.font=(c===Bv.exp?'700 16px':'600 12px')+' Inter';x.textAlign='center';x.textBaseline='middle';
-  x.fillText(CH[c],cx+Math.cos(m)*lr,cy+Math.sin(m)*lr);x.textBaseline='alphabetic'}
+   const h2=Math.log1p(bins[i][1])/Math.log1p(Bv.maxC)*R*.14;if(h2>0){x.beginPath();x.arc(cx,cy,r0-3,s,e);x.arc(cx,cy,r0-3-h2,e,s,true);x.fillStyle='#ff5c9fcc';x.fill()}}}
  x.globalAlpha=1;
- if(Bv.exp>=0&&Bv.k>2){const c=Bv.exp,gs=[...PC[c]].sort((p,q)=>(q.cv||0)-(p.cv||0)).slice(0,60);if(Bv.sel&&Bv.sel.c===c)gs.unshift(Bv.sel);x.font='600 12px Inter';const used=[];let k=0;
-  for(const g of gs){const a=angOf(seg,c,(g.s+g.e)/2),ri=R*.6,ro=r0-R*.17;if(k>=20||used.some(u=>Math.abs(u-a)*ri<16))continue;used.push(a);k++;
-   x.strokeStyle='#ffffff40';x.beginPath();x.moveTo(cx+Math.cos(a)*(r0-2),cy+Math.sin(a)*(r0-2));x.lineTo(cx+Math.cos(a)*ro,cy+Math.sin(a)*ro);x.stroke();
-   const tx=cx+Math.cos(a)*ri,ty=cy+Math.sin(a)*ri;x.textAlign='left';const w=x.measureText(g.n).width,lx=Math.cos(a)>.2?tx-w:Math.cos(a)<-.2?tx:tx-w/2;
-   x.fillStyle='#070b17d0';x.fillRect(lx-3,ty-9,w+6,17);x.fillStyle=Bv.sel===g?CY:INK;x.fillText(g.n,lx,ty+4);Bv.labels.push({x0:lx-4,x1:lx+w+4,y0:ty-10,y1:ty+10,g})}}
- const g=Bv.sel;
- if(g){const a=angOf(seg,g.c,(g.s+g.e)/2),sx=cx+Math.cos(a)*r0,sy=cy+Math.sin(a)*r0,pts=(g.pt?g.pt.split(','):[]).map(s=>SYM.get(s)).filter(Boolean);
-  x.lineWidth=2;for(const p of pts){const b=angOf(seg,p.c,(p.s+p.e)/2),ex=cx+Math.cos(b)*r0,ey=cy+Math.sin(b)*r0;
-   x.strokeStyle='#ffc75acc';x.beginPath();x.moveTo(sx,sy);x.quadraticCurveTo(cx,cy,ex,ey);x.stroke();
-   x.fillStyle=AM;x.beginPath();x.arc(ex,ey,4,0,7);x.fill();x.font='600 12px Inter';x.textAlign='center';const lx=cx+Math.cos(b)*(r0-R*.08),ly=cy+Math.sin(b)*(r0-R*.08),w=x.measureText(p.n).width;
-   x.fillStyle='#070b17e0';x.fillRect(lx-w/2-4,ly-9,w+8,18);x.fillStyle=AM;x.fillText(p.n,lx,ly+4);Bv.labels.push({x0:lx-w/2-4,x1:lx+w/2+4,y0:ly-8,y1:ly+10,g:p})}
-  x.fillStyle=CY;x.beginPath();x.arc(sx,sy,6,0,7);x.fill();x.lineWidth=1}
- x.textAlign='center';
- if(g){x.fillStyle=CY;x.font='700 '+Math.round(R*.15)+'px Sora';x.fillText(g.n,cx,cy-R*.06);x.fillStyle=INK;x.font='14px Inter';wrap(x,g.d||'',cx,cy+R*.04,R*.9,18);
-  x.fillStyle=MUTE;x.font='13px Inter';x.fillText(g.pt?'Linhas: genes com que partilha vias biológicas':'Sem parceiros registados na WikiPathways',cx,cy+R*.26)}
- else if(Bv.exp>=0){const c=Bv.exp;x.fillStyle=INK;x.font='700 '+Math.round(R*.12)+'px Sora';x.fillText('Cromossoma '+CH[c],cx,cy-R*.02);x.fillStyle=MUTE;x.font='14px Inter';x.fillText(fbp(LEN[c])+' · '+fmt(PC[c].length)+' genes codificantes',cx,cy+R*.1);x.fillText('Clica num nome para ver as ligações',cx,cy+R*.18)}
- else{x.fillStyle=INK;x.font='700 '+Math.round(R*.1)+'px Sora';x.fillText('O genoma humano',cx,cy-R*.03);x.fillStyle=MUTE;x.font='14px Inter';x.fillText(fmt(PC.reduce((s,a)=>s+a.length,0))+' genes codificantes · 24 cromossomas',cx,cy+R*.08);x.fillText('3,1 mil milhões de pares de bases (haploide)',cx,cy+R*.16)}}
-function wrap(x,s,cx,y,mw,lh){let l='',n=0;for(const t of s.split(' ')){if(x.measureText(l+t).width>mw&&l){x.fillText(l.trim(),cx,y);y+=lh;l='';if(++n>2)return}l+=t+' '}x.fillText(l.trim(),cx,y)}
+ // números dos cromossomas: afastam-se se não couberem, e os mais pequenos cedem
+ x.textAlign='center';x.textBaseline='middle';
+ for(const c of[...Array(24).keys()].sort((p,q)=>(q===Bv.exp)-(p===Bv.exp)||LEN[q]-LEN[p])){const[a0,a1]=seg[c],m=(a0+a1)/2,on=c===Bv.exp;x.font=(on?'700 16px':'600 12px')+' Inter';const w=x.measureText(CH[c]).width+8;
+  for(const lr of[R*1.06+(on?R*.08:0),R*1.06+18,R*1.06+34]){const lx=cx+Math.cos(m)*lr,ly=cy+Math.sin(m)*lr,r={x0:lx-w/2,x1:lx+w/2,y0:ly-9,y1:ly+9};
+   if(busy.some(b=>hitR(r,b)))continue;busy.push(r);x.globalAlpha=Bv.exp>=0&&!on?.6:1;x.fillStyle=on?CY:MUTE;x.fillText(CH[c],lx,ly);break}}
+ x.textBaseline='alphabetic';x.globalAlpha=1;
+ // linhas de ligação por baixo do texto central
+ const g=Bv.sel;if(g!==Bv.lastSel){Bv.lastSel=g;Bv.ap=0}Bv.ap=Math.min(1,(Bv.ap||0)+DT/(reduce?.001:.7));const ap=ease(Bv.ap);
+ const PT=g?(g.pt?g.pt.split(','):[]).map(s=>SYM.get(s)).filter(Boolean):[];
+ if(g){const a=angOf(seg,g.c,(g.s+g.e)/2),sx=cx+Math.cos(a)*r0,sy=cy+Math.sin(a)*r0;x.lineWidth=2;x.strokeStyle='#ffc75acc';
+  for(const p of PT){const b=angOf(seg,p.c,(p.s+p.e)/2),ex=cx+Math.cos(b)*r0,ey=cy+Math.sin(b)*r0;x.beginPath();x.moveTo(sx,sy);for(let i=1;i<=24*ap;i++){const t=i/24,u=1-t;x.lineTo(u*u*sx+2*u*t*cx+t*t*ex,u*u*sy+2*u*t*cy+t*t*ey)}x.stroke()}x.lineWidth=1}
+ // véu escuro atrás do texto central, para as linhas não o atravessarem
+ if(g){const vg=x.createRadialGradient(cx,cy,0,cx,cy,r0-R*.17);vg.addColorStop(0,'rgba(9,13,34,.92)');vg.addColorStop(.62,'rgba(9,13,34,.82)');vg.addColorStop(1,'rgba(9,13,34,0)');x.fillStyle=vg;x.beginPath();x.arc(cx,cy,r0-R*.17,0,7);x.fill()}
+ // texto central: tamanho ajustado ao espaço livre dentro do anel
+ const ri=r0-R*.17-8,cw=ri*1.55;x.textAlign='center';let cb;
+ if(g){const f=fitFont(x,g.n,cw,Math.round(R*.15),18,'700','Sora');x.fillStyle=CY;x.fillText(g.n,cx,cy-R*.06);x.fillStyle=INK;x.font=(R<220?13:14)+'px Inter';const n=wrap(x,g.d||'',cx,cy+R*.04,cw*.95,18);
+  x.fillStyle=MUTE;const nt=g.pt?(R<230?'Linhas: genes parceiros':'Linhas: genes com que partilha vias'):'Sem parceiros na WikiPathways';fitFont(x,nt,cw*.95,13,10,'400','Inter');x.fillText(nt,cx,cy+R*.04+n*18+14);cb={x0:cx-cw/2,x1:cx+cw/2,y0:cy-R*.06-f,y1:cy+R*.04+n*18+20}}
+ else if(Bv.exp>=0){const c=Bv.exp,t1='Cromossoma '+CH[c],f=fitFont(x,t1,cw,Math.round(R*.12),16,'700','Sora');x.fillStyle=INK;x.fillText(t1,cx,cy-R*.02);x.fillStyle=MUTE;const s1=fbp(LEN[c])+' · '+fmt(PC[c].length)+' genes codificantes';fitFont(x,s1,cw,14,10,'400','Inter');x.fillText(s1,cx,cy+R*.1);fitFont(x,'Clica num nome para ver as ligações',cw,14,10,'400','Inter');x.fillText('Clica num nome para ver as ligações',cx,cy+R*.18);cb={x0:cx-cw/2,x1:cx+cw/2,y0:cy-R*.02-f,y1:cy+R*.2}}
+ else{const f=fitFont(x,'O genoma humano',cw,Math.round(R*.1),16,'700','Sora');x.fillStyle=INK;x.fillText('O genoma humano',cx,cy-R*.03);x.fillStyle=MUTE;const sm=R<230,n=fmt(PC.reduce((s,a)=>s+a.length,0)),s1=sm?n+' genes codificantes':n+' genes codificantes · 24 cromossomas',s2=sm?'3,1 mil milhões de pb':'3,1 mil milhões de pares de bases (haploide)';const fs=Math.min(fitFont(x,s1,cw,14,10,'400','Inter'),fitFont(x,s2,cw,14,10,'400','Inter'));x.font=fs+'px Inter';x.fillText(s1,cx,cy+R*.03+fs+4);x.fillText(s2,cx,cy+R*.03+fs*2+12)}
+ if(cb)busy.push(cb);
+ // ligações: crescem a partir do gene escolhido; nomes dos parceiros com prioridade
+ if(g){const a=angOf(seg,g.c,(g.s+g.e)/2),sx=cx+Math.cos(a)*r0,sy=cy+Math.sin(a)*r0;
+  for(const p of PT){const b=angOf(seg,p.c,(p.s+p.e)/2),ex=cx+Math.cos(b)*r0,ey=cy+Math.sin(b)*r0;
+   if(ap<.98)continue;x.fillStyle=AM;x.beginPath();x.arc(ex,ey,4,0,7);x.fill();x.font='600 12px Inter';x.textAlign='left';const w=x.measureText(p.n).width,cs=Math.cos(b);
+   for(const k of[.06,.13,.2,.27]){const tx=cx+cs*(r0-10-R*k),ly=cy+Math.sin(b)*(r0-10-R*k),lx=cs>.2?tx-w:cs<-.2?tx:tx-w/2,r={x0:lx-4,x1:lx+w+4,y0:ly-9,y1:ly+9};if(busy.some(q=>hitR(r,q)))continue;busy.push(r);
+    x.fillStyle='#070b17e0';x.fillRect(r.x0,r.y0,w+8,18);x.fillStyle=AM;x.fillText(p.n,lx,ly+4);Bv.labels.push({x0:r.x0,x1:r.x1,y0:r.y0,y1:r.y1,g:p});break}}
+  x.fillStyle=CY;x.beginPath();x.arc(sx,sy,6,0,7);x.fill()}
+ // genes do cromossoma aberto: aparecem à medida que o arco se abre, sem tocar noutros textos
+ const ga=Bv.exp>=0?Math.max(0,Math.min(1,(Bv.k-2)/Math.max(.5,Bv.tk-2))):0;
+ if(ga>.02){const c=Bv.exp,gs=[...PC[c]].sort((p,q)=>(q.cv||0)-(p.cv||0)).slice(0,60);if(g&&g.c===c){const i=gs.indexOf(g);if(i>=0)gs.splice(i,1);gs.unshift(g)}x.font='600 12px Inter';let k=0;x.globalAlpha=ga;
+  for(const gg of gs){if(k>=22)break;const a=angOf(seg,c,(gg.s+gg.e)/2),w=x.measureText(gg.n).width;let done=false;
+   for(const rr of[.6,.52,.68,.44]){const ri2=R*rr,tx=cx+Math.cos(a)*ri2,ty=cy+Math.sin(a)*ri2,lx=Math.cos(a)>.2?tx-w:Math.cos(a)<-.2?tx:tx-w/2,r={x0:lx-4,x1:lx+w+4,y0:ty-10,y1:ty+9};
+    if(busy.some(q=>hitR(r,q)))continue;busy.push(r);
+    x.strokeStyle='#ffffff40';x.beginPath();x.moveTo(cx+Math.cos(a)*(r0-2),cy+Math.sin(a)*(r0-2));x.lineTo(cx+Math.cos(a)*(ri2+4),cy+Math.sin(a)*(ri2+4));x.stroke();
+    x.fillStyle='#070b17d0';x.fillRect(lx-3,ty-9,w+6,17);x.fillStyle=g===gg?CY:INK;x.textAlign='left';x.fillText(gg.n,lx,ty+4);Bv.labels.push({x0:lx-4,x1:lx+w+4,y0:ty-10,y1:ty+10,g:gg});done=true;break}
+   if(done)k++}
+  x.globalAlpha=1}}
+function wrap(x,s,cx,y,mw,lh){let l='',n=0;for(const t of s.split(' ')){if(x.measureText(l+t).width>mw&&l){x.fillText(l.trim(),cx,y);y+=lh;l='';if(++n>2)return n}l+=t+' '}x.fillText(l.trim(),cx,y);return n+1}
 function polarB(px,py){const{cx,cy,R}=Bv.geo,r=Math.hypot(px-cx,py-cy),a=Math.atan2(py-cy,px-cx);
  for(let c=0;c<24;c++){const[a0,a1]=Bv.seg[c];let t=a;while(t<a0)t+=Math.PI*2;while(t>a0+Math.PI*2)t-=Math.PI*2;if(t<=a1)return{c,p:(t-a0)/(a1-a0)*LEN[c],r:r/R}}return null}
 const rel2=e=>{const r=c2.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -482,7 +526,8 @@ function selB(g){Bv.sel=g;if(Bv.exp!==g.c)expB(g.c);openPanel(g)}
 let tripP=null;
 const loadJS=src=>new Promise((ok,ko)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=ko;document.head.appendChild(e)});
 function ensureTrip(){if(tripP)return tripP;
- tripP=(window.THREE?Promise.resolve():loadJS('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')).then(()=>loadJS('js/percurso.js')).then(()=>GZTrip.init($('#v-trip')))
+ $('#tcard').innerHTML='<div class="k">A preparar a viagem em 3D…</div><div class="prog"><i style="width:4%"></i></div>';
+ tripP=(window.THREE?Promise.resolve():loadJS('js/vendor/three.min.js')).then(()=>Promise.all(['GLTFLoader','RoomEnvironment','meshopt_decoder'].map(n=>loadJS('js/vendor/'+n+'.js')))).then(()=>loadJS('js/percurso.js')).then(()=>GZTrip.init($('#v-trip')))
   .catch(e=>{console.error(e);tripP=null;$('#tcard').innerHTML='<p>Não foi possível carregar a visualização 3D. Verifica a ligação e recarrega a página.</p>'});return tripP}
 
 /* ---------- temas ---------- */
@@ -521,7 +566,8 @@ q.addEventListener('keydown',e=>{if(e.key==='Enter'&&sl[si]){e.preventDefault();
  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sl.length){e.preventDefault();si=(si+(e.key==='ArrowDown'?1:sl.length-1))%sl.length;sug.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===si))}});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))sug.hidden=true});
 
-function loop(){try{if(view==='map')drawA();else if(view==='circ')drawB();else if(view==='trip'&&window.GZTrip)GZTrip.frame()}catch(e){console.error(e)}requestAnimationFrame(loop)}
+let lastT=performance.now();
+function loop(){const nt=performance.now();DT=Math.min(.1,(nt-lastT)/1000);lastT=nt;try{if(view==='map')drawA();else if(view==='circ')drawB();else if(view==='trip'&&window.GZTrip)GZTrip.frame()}catch(e){console.error(e)}requestAnimationFrame(loop)}
 
 (async()=>{try{
  const[m,t]=await Promise.all([fetch('data/meta.json').then(r=>r.json()),fetch('data/genes.tsv').then(r=>r.text())]);M=m;

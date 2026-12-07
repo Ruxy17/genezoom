@@ -18,7 +18,7 @@ def wobble(o, strength, scale):
     d=o.modifiers.new('w','DISPLACE'); d.texture=t; d.strength=strength; d.texture_coords='GLOBAL'
 def incut(p): return p.x>-.3 and p.y<.3 and p.z>-.3
 # membrana plasmática (dupla camada sugerida por solidify)
-mem=sphere('membrana',10,sub=6,m=mat('mem',(1.0,.70,.78),rough=.35,sss=.8,coat=.6))
+mem=sphere('membrana',10,sub=5,m=mat('mem',(1.0,.70,.78),rough=.35,sss=.8,coat=.6))
 wobble(mem,.6,4.); so=mem.modifiers.new('s','SOLIDIFY'); so.thickness=.35; cut(mem)
 # citoplasma (interior visível no corte)
 cyt=sphere('citoplasma',9.6,sub=5,m=mat('cyt',(.13,.10,.26),rough=.8,sss=.3)); wobble(cyt,.55,4.)
@@ -49,7 +49,7 @@ while placed<9:
     p=Vector((rng.uniform(-8,8),rng.uniform(-8,8),rng.uniform(-8,8)))
     if p.length>8 or (p-Vector((-.6,.6,-.4))).length<6.5 : continue
     if incut(p): continue
-    o=sphere('mitocondria',1,loc=p,sub=4,m=mm,scale=(1.9,.75,.75)); o.rotation_euler=(rng.random()*3,rng.random()*3,rng.random()*3); wobble(o,.12,.6); placed+=1
+    o=sphere('mitocondria',1,loc=p,sub=3,m=mm,scale=(1.9,.75,.75)); o.rotation_euler=(rng.random()*3,rng.random()*3,rng.random()*3); wobble(o,.12,.6); placed+=1; print('MITO',tuple(round(v,2) for v in p))
 # retículo endoplasmático rugoso: folhas curvas à volta do núcleo, com ribossomas
 erm=mat('re',(.45,.75,1.0),rough=.45,sss=.5); rib=mat('ribo',(1.0,.85,.45),rough=.5)
 for k,R in enumerate((5.2,5.8,6.4)):
@@ -62,7 +62,7 @@ for k,R in enumerate((5.2,5.8,6.4)):
     o.modifiers.new('s','SOLIDIFY').thickness=.12; wobble(o,.35,1.2)
     bm2=bmesh.new()
     for v in me.vertices:
-        if rng.random()<.5: bmesh.ops.create_icosphere(bm2,subdivisions=1,radius=.09,matrix=Matrix.Translation(v.co*(1+.03)))
+        if rng.random()<.3: bmesh.ops.create_icosphere(bm2,subdivisions=1,radius=.11,matrix=Matrix.Translation(v.co*(1+.03)))
     rm_=bpy.data.meshes.new('rib'); bm2.to_mesh(rm_); ro=link(bpy.data.objects.new('ribossomas',rm_)); ro.location=o.location; ro.data.materials.append(rib)
 # complexo de Golgi: cisternas empilhadas
 gm=mat('golgi',(.45,.95,.60),rough=.4,sss=.5)
@@ -74,9 +74,9 @@ lm=mat('liso',(.95,.45,.95),rough=.3,sss=.5)
 for k in range(40):
     p=Vector((rng.uniform(-8.5,8.5),rng.uniform(-8.5,8.5),rng.uniform(-8.5,8.5)))
     if p.length>8.7 or (p-Vector((-.6,.6,-.4))).length<5 or incut(p): continue
-    sphere('vesicula',.25+rng.random()*.35,loc=p,sub=2,m=lm)
+    sphere('vesicula',.25+rng.random()*.35,loc=p,sub=2,m=lm); print('VES',tuple(round(v,2) for v in p))
 glow_backdrop((-20,60,-10),55,(.14,.10,.30))
 camera((33,-38,29),(0,0,-.5),lens=50,dof=(58,6.))
 three_point(4.5)
 render('cell') if not os.environ.get('NORENDER') else None
-export_glb('cell')
+export_glb('cell',[o for o in bpy.context.scene.objects if o.type in ('MESH','CURVE') and o.name.split('.')[0] not in ('cutter','glow')])

@@ -66,6 +66,7 @@ root.rotation_euler=(0,math.radians(-28),math.radians(-15)); root.location=(3.5,
 glow_backdrop((3,60,0),40,(.10,.08,.26))
 camera((0,-42,1.5),(0,0,-1.5),lens=50,dof=(42,4.))
 three_point(2.8)
-render('chromosome')
+import os
+if not os.environ.get('NORENDER'): render('chromosome')
 root.rotation_euler=(0,0,0); root.location=(0,0,0)
 export_glb('chromosome',[c1,c2,co,fo,no])

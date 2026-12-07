@@ -60,7 +60,7 @@ def export_glb(name, objs=None):
         for o in objs: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=f'{OUT}/{name}.glb', export_format='GLB',
         use_selection=objs is not None, export_apply=True, export_cameras=False, export_lights=False,
-        export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7)
+        export_draco_mesh_compression_enable=False)
     print('glb', os.path.getsize(f'{OUT}/{name}.glb')//1024, 'KB')
 
 # ---------- ADN ao longo de uma linha central qualquer ----------

@@ -10,7 +10,7 @@ let host, labelsEl, card, rail, scroller, renderer, scene, camera, world, stages
 
 /* ---------- utilidades ---------- */
 function mat(color, o = {}) {
-  const m = new T.MeshStandardMaterial(Object.assign({ color, roughness: .45, metalness: .05, transparent: true }, o));
+  const m = new T.MeshPhysicalMaterial(Object.assign({ color, roughness: .42, metalness: 0, clearcoat: .45, clearcoatRoughness: .35, envMapIntensity: .6, transparent: true }, o));
   m.userData.base = o.opacity ?? 1; if (m.userData.base < 1) m.depthWrite = false; return m;
 }
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -63,48 +63,23 @@ function dnaOnCurve(curve, N, off, r, turns, m1, m2, rungM) {
 }
 
 /* ---------- níveis ---------- */
+/* Modelos feitos no Blender (blender/*.py), comprimidos com gltfpack. Coordenadas do Blender (x,y,z) → glTF (x,z,-y). */
+const GLB = {};
+const B2G = (x, y, z) => V(x, z, -y);
+function model(name, k, rot) {
+  const m = new T.Group(), sc = GLB[name].scene.clone(true); m.add(sc); m.scale.setScalar(k); if (rot) m.quaternion.copy(rot); m.updateMatrix();
+  sc.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); const mm = o.material; mm.transparent = true; mm.userData.base = mm.opacity; mm.envMapIntensity = .55; if (mm.clearcoat !== undefined && !mm.clearcoat) { mm.clearcoat = .3; mm.clearcoatRoughness = .35; } } });
+  return { m, at: (x, y, z) => B2G(x, y, z).applyMatrix4(m.matrix) };
+}
 function stageCell() {
-  const g = new T.Group(), R = rnd(7), L = [];
-  const body = new T.Mesh(new T.SphereGeometry(1, 64, 48), mat(0x9fb8ff, { opacity: .16, side: T.DoubleSide, roughness: .2 }));
-  body.scale.set(1.75, 1.2, 1.4); body.position.set(.35, -.1, 0); g.add(body);
-  const edge = new T.Mesh(new T.SphereGeometry(1.015, 64, 48), mat(0xc9d6ff, { opacity: .07, side: T.BackSide }));
-  edge.scale.copy(body.scale); edge.position.copy(body.position); g.add(edge);
-  const inCell = p => { const q = p.clone().sub(body.position); return (q.x / 1.6) ** 2 + (q.y / 1.08) ** 2 + (q.z / 1.28) ** 2 < 1; };
-  const nuc = new T.Mesh(new T.SphereGeometry(.45, 48, 32), mat(0x5b6fd6, { opacity: .6, roughness: .3 })); g.add(nuc);
-  const nl = new T.Mesh(new T.SphereGeometry(.16, 32, 24), mat(0x2c3b8c, { roughness: .7 })); nl.position.set(.1, .08, .12); g.add(nl);
-  // retículo endoplasmático rugoso: cisternas concêntricas com ribossomas
-  const erM = mat(0xff9ec4, { roughness: .5 }), ribM = mat(0xffe3a3, { roughness: .4 });
-  const ribG = new T.SphereGeometry(.013, 6, 6), ribs = [];
-  for (let k = 0; k < 5; k++) {
-    const r = .55 + k * .075, arc = 2.2 - k * .15, tor = new T.Mesh(new T.TorusGeometry(r, .022, 8, 64, arc), erM);
-    tor.rotation.set(.3 + k * .12, -.4, 2.2 + k * .1); tor.scale.z = 2.2; g.add(tor);
-    for (let j = 0; j < 26; j++) { const a = j / 26 * arc, p = V(Math.cos(a) * (r + .03), Math.sin(a) * (r + .03), 0).applyEuler(tor.rotation); ribs.push(p); }
-  }
-  // complexo de Golgi: cisternas curvas empilhadas
-  const gol = new T.Group(); gol.position.set(.95, .38, .25); gol.rotation.set(.2, .3, -.6);
-  for (let k = 0; k < 5; k++) { const t = new T.Mesh(new T.TorusGeometry(.28 - k * .02, .028, 8, 40, 1.7), mat(0xffc75a, { roughness: .45 })); t.position.y = k * .075; t.rotation.x = Math.PI / 2; t.scale.z = .5; gol.add(t); }
-  for (let k = 0; k < 7; k++) { const v = new T.Mesh(new T.SphereGeometry(.03, 12, 10), mat(0xffd98a)); v.position.set((R() - .5) * .6, .4 + R() * .2, (R() - .5) * .4); gol.add(v); }
-  g.add(gol);
-  // mitocôndrias com cristas
-  const miM = mat(0xff8a5c, { roughness: .5 }), crM = mat(0xb4472a, { roughness: .7 });
-  let placed = 0, mito0;
-  while (placed < 8) {
-    const p = V(.35 + (R() - .5) * 3, -.1 + (R() - .5) * 2.1, (R() - .5) * 2.4);
-    if (!inCell(p) || p.length() < .75 || p.distanceTo(gol.position) < .45) continue;
-    const m = new T.Group(); const s = new T.Mesh(new T.SphereGeometry(1, 24, 16), miM); s.scale.set(.2, .075, .075); m.add(s);
-    for (let i = -3; i <= 3; i++) { const c = new T.Mesh(new T.TorusGeometry(.055, .008, 6, 16), crM); c.position.x = i * .045; c.rotation.y = Math.PI / 2; m.add(c); }
-    m.position.copy(p); m.rotation.set(R() * 3, R() * 3, R() * 3); g.add(m); if (!placed) mito0 = m; placed++;
-  }
-  // lisossomas
-  const lyM = mat(0xb78cff); let lys0;
-  for (let i = 0; i < 5;) { const p = V(.35 + (R() - .5) * 3, -.1 + (R() - .5) * 2, (R() - .5) * 2.4); if (!inCell(p) || p.length() < .7) continue; const s = new T.Mesh(new T.SphereGeometry(.055, 16, 12), lyM); s.position.copy(p); g.add(s); if (!i) lys0 = s; i++; }
-  // ribossomas livres
-  for (let i = 0; i < 220;) { const p = V(.35 + (R() - .5) * 3.3, -.1 + (R() - .5) * 2.3, (R() - .5) * 2.7); if (!inCell(p) || p.length() < .6) continue; ribs.push(p); i++; }
-  const im = new T.InstancedMesh(ribG, ribM, ribs.length), m4 = new T.Matrix4();
-  ribs.forEach((p, i) => im.setMatrixAt(i, m4.makeTranslation(p.x, p.y, p.z))); g.add(im);
-  L.push(['Membrana celular', V(.35 + 1.7 * .72, -.1 + 1.18 * .69, 0)], ['Núcleo', V(-.3, -.3, .25)], ['Nucléolo', nl.position.clone().add(V(0, 0, .1))],
-    ['Retículo endoplasmático', V(-.55, .45, .2)], ['Complexo de Golgi', gol.position.clone()], ['Mitocôndria', mito0.position.clone()], ['Lisossoma', lys0.position.clone()], ['Ribossomas', ribs[ribs.length - 1].clone()]);
-  return { g, F: V(0, 0, 0), c: .45 / 1.15, L };
+  const g = new T.Group(), L = [];
+  // virar o corte (octante +x,−y,+z no Blender) para a câmara, como no render
+  const q = new T.Quaternion().setFromUnitVectors(B2G(33, -38, 29).normalize(), V(0, 0, 1));
+  const { m, at } = model('cell', .14, q); g.add(m);
+  const F = at(-.6, .6, -.4);
+  L.push(['Membrana celular', at(-3.1, -7.7, 6.2)], ['Núcleo', at(-2.9, -1.7, 2.3)], ['Nucléolo', at(.1, -.2, 1.35)], ['Retículo endoplasmático', at(-5.5, 4.7, 0)],
+    ['Ribossomas', at(-3.85, 6.2, .6)], ['Complexo de Golgi', at(-5.2, -3.6, 3.0)], ['Mitocôndria', at(-1.63, 1.02, 6.1)], ['Lisossoma', at(2.83, 1.37, 5.37)]);
+  return { g, F, c: 4.2 * .14 / 1.15, L, sway: true };
 }
 
 function stageNucleus() {
@@ -166,52 +141,36 @@ function stageChromatin() {
   g.position.x = -lx + .1; // a transição para os nucleossomas abre numa conta solta
   const F = cen[n - 6].clone().add(g.position);
   L.push(['Fibra compacta', V(-1.6 - lx + .1, .45, 0)], ['Nucleossomas soltos', F.clone().add(V(.05, .2, 0))], ['ADN de ligação', cen[n - 4].clone().lerp(cen[n - 3], .5).add(g.position)]);
-  const wrap = new T.Group(); wrap.add(g); return { g: wrap, F, c: .1 / .62, L };
+  const wrap = new T.Group(); wrap.add(g); return { g: wrap, F, c: .1 / .9, L };
 }
 
 function stageNucleosome() {
-  const g = new T.Group(), L = [];
-  const hc = [0x7aa2ff, 0x6be38a, 0xffc75a, 0xff8a5c]; // H3, H4, H2A, H2B
-  const centers = [V(0, 0, 0), V(-1.9, .55, -.5), V(1.9, -.5, -.4)];
-  const dnaM = mat(0xf1f4ff, { roughness: .3 }), dnaM2 = mat(0xc9d4ff, { roughness: .3 }), rungM = mat(0x8d97b8);
-  let pathPts = [];
-  centers.forEach((c, k) => {
-    const oct = new T.Group(); oct.position.copy(c); oct.rotation.set(.4 + k * .3, k * .8, .2);
-    for (let i = 0; i < 8; i++) { const a = (i % 4) / 4 * Math.PI * 2 + (i > 3 ? .6 : 0), s = new T.Mesh(new T.SphereGeometry(.22, 28, 20), mat(hc[i % 4], { roughness: .55 })); s.position.set(Math.cos(a) * .19, Math.sin(a) * .19, i > 3 ? .11 : -.11); oct.add(s); }
-    g.add(oct); oct.updateMatrix();
-    const wrapPts = []; for (let i = 0; i <= 60; i++) { const a = i / 60 * 1.65 * Math.PI * 2 - Math.PI * .9, z = -.2 + i / 60 * .4; wrapPts.push(V(Math.cos(a) * .47, Math.sin(a) * .47, z).applyMatrix4(oct.matrix)); }
-    pathPts.push(wrapPts);
-  });
-  // ordem: esquerda → centro → direita, com ADN de ligação entre eles
-  const order = [1, 0, 2], all = [];
-  order.forEach((k, j) => { const w = pathPts[k]; if (j) { const a = all[all.length - 1], b = w[0]; for (let i = 1; i < 8; i++) all.push(a.clone().lerp(b, i / 8).add(V(0, Math.sin(i / 8 * Math.PI) * .25, .1))); } all.push(...w); });
-  const lead = [all[0].clone().add(V(-.9, .2, 0)), all[0]], tail = [all[all.length - 1], all[all.length - 1].clone().add(V(.9, -.3, .1))];
-  const curve = new T.CatmullRomCurve3([...lead.slice(0, 1), ...all, ...tail.slice(1)]);
-  g.add(dnaOnCurve(curve, 900, .045, .022, 105, dnaM, dnaM2, rungM));
-  const F = all[60 + 8 + 61 + 3].clone(); // ADN de ligação entre o nucleossoma do centro e o da direita
-  L.push(['Histonas (8)', V(0, 0, .45)], ['ADN enrolado (147 pb)', pathPts[0][30].clone()], ['ADN de ligação', F.clone()], ['Nucleossoma', centers[1].clone().add(V(0, .5, 0))]);
-  return { g, F, c: .135 / 1.1, L };
+  const g = new T.Group(), L = [], k = .17;
+  const { m, at } = model('nucleosome', k, new T.Quaternion().setFromEuler(new T.Euler(.55, .3, 0))); g.add(m);
+  // super-hélice esquerda de 1,65 voltas (r = 4,2 nm), igual ao script do Blender
+  const sh = t => { const a = -2 * Math.PI * 1.65 * t + Math.PI * .82; return [4.2 * Math.cos(a), 4.2 * Math.sin(a), -2.5 * 1.65 / 2 + 2.5 * 1.65 * t]; };
+  const e = sh(1), e2 = sh(.995), d = V(e[0] - e2[0], e[1] - e2[1], e[2] - e2[2]).normalize();
+  const F = at(e[0] + d.x * 6, e[1] + d.y * 6, e[2] + d.z * 6), w = sh(.42);
+  L.push(['Histonas (8)', at(0, 0, 2.4)], ['ADN enrolado (147 pb)', at(w[0] * 1.25, w[1] * 1.25, w[2])], ['ADN de ligação', F.clone()]);
+  return { g, F, c: k / .55, L };
 }
 
 const SEQ = 'ATGGTGCACCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGG';
 const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' };
 function stageHelix() {
-  const g = new T.Group(), L = [], R = .55, pitch = 1.75, n = 56, step = pitch / 10.5, x0 = -n / 2 * step;
-  const bb = mat(0xe8ecf8, { roughness: .3 }), ph = mat(0xb6c4ee, { roughness: .35 }), s1 = [], s2 = [];
-  let F = null;
-  for (let i = 0; i < n; i++) {
-    const x = x0 + i * step, a = x / pitch * Math.PI * 2, p1 = V(x, Math.cos(a) * R, Math.sin(a) * R), p2 = V(x, Math.cos(a + 2.4) * R, Math.sin(a + 2.4) * R);
-    s1.push(p1); s2.push(p2); const b = SEQ[i % SEQ.length], m = p1.clone().lerp(p2, .5);
-    g.add(stick(p1, m, .045, mat(COL[b])), stick(m, p2, .045, mat(COL[PAIR[b]])));
-    for (const p of [p1, p2]) { const s = new T.Mesh(new T.SphereGeometry(.07, 14, 10), ph); s.position.copy(p); g.add(s); }
-    if (i === Math.floor(n / 2)) F = m.clone();
-  }
-  g.add(tubeAlong(s1, .05, bb, n * 8), tubeAlong(s2, .05, bb, n * 8));
-  const gx0 = x0 + 12 * step, gx1 = x0 + 44 * step;
-  const glow = new T.Mesh(new T.CylinderGeometry(.78, .78, gx1 - gx0, 48, 1, true), mat(0x3be3d0, { opacity: .09, side: T.DoubleSide })); glow.rotation.z = Math.PI / 2; glow.position.x = (gx0 + gx1) / 2; g.add(glow);
+  const g = new T.Group(), L = [], kh = .55, TW = 34.3 * Math.PI / 180, OFF = 150 * Math.PI / 180, N = 48;
+  const { m, at } = model('dna_helix', kh, new T.Quaternion().setFromEuler(new T.Euler(0, 0, -Math.PI / 2))); g.add(m);
+  const P = (i, st, r) => { const a = i * TW + (st ? OFF : 0); return [r * Math.cos(a), r * Math.sin(a), -N * .34 / 2 + i * .34]; };
+  const mid = i => { const p = P(i, 0, .92), q = P(i, 1, .92); return at((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, p[2]); };
+  const F = mid(24), x = i => at(0, 0, -N * .34 / 2 + i * .34).x;
+  // o gene: troço destacado da sequência
+  const gx0 = x(8), gx1 = x(40);
+  const glow = new T.Mesh(new T.CylinderGeometry(.8, .8, gx1 - gx0, 48, 1, true), mat(0x3be3d0, { opacity: .08, side: T.DoubleSide, clearcoat: 0 })); glow.rotation.z = Math.PI / 2; glow.position.x = (gx0 + gx1) / 2; g.add(glow);
   const brM = mat(0x3be3d0, { emissive: 0x1a6f66 });
-  g.add(stick(V(gx0, .95, 0), V(gx1, .95, 0), .012, brM), stick(V(gx0, .95, 0), V(gx0, .8, 0), .012, brM), stick(V(gx1, .95, 0), V(gx1, .8, 0), .012, brM));
-  L.push(['Gene', V((gx0 + gx1) / 2, 1.08, 0)], ['Esqueleto de açúcar e fosfato', s1[6].clone()], ['Pares de bases', F.clone().add(V(0, -.05, .1))], ['Sulco maior', V(x0 + 46 * step, 0, .62)]);
+  g.add(stick(V(gx0, .98, 0), V(gx1, .98, 0), .012, brM), stick(V(gx0, .98, 0), V(gx0, .83, 0), .012, brM), stick(V(gx1, .98, 0), V(gx1, .83, 0), .012, brM));
+  const ang = (i, extra, r) => { const a = i * TW + extra; return at(r * Math.cos(a), r * Math.sin(a), -N * .34 / 2 + i * .34); };
+  L.push(['Gene', V((gx0 + gx1) / 2, 1.1, 0)], ['Esqueleto de açúcar e fosfato', ang(8, 0, 1.1)], ['Pares de bases', F.clone()], ['Fosfato', ang(14, OFF, 1.05)],
+    ['Sulco maior', ang(32, OFF + 105 * Math.PI / 180, 1.0)], ['Sulco menor', ang(5, 75 * Math.PI / 180, 1.0)]);
   return { g, F, c: .42, L };
 }
 
@@ -284,12 +243,15 @@ const TXT = [
 /* ---------- montagem ---------- */
 function build() {
   renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = .85; renderer.physicallyCorrectLights = false;
   host.appendChild(renderer.domElement); renderer.domElement.className = 'full';
   scene = new T.Scene(); camera = new T.PerspectiveCamera(35, 1, .01, 100); camera.position.set(0, 0, 6);
-  scene.add(new T.HemisphereLight(0xcfe0ff, 0x1a1030, .75));
-  const key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(3, 4, 5); scene.add(key);
-  const rim = new T.DirectionalLight(0x6fd6ff, .55); rim.position.set(-4, -2, -3); scene.add(rim);
+  // luz de estúdio como nos renders do Blender: ambiente suave + chave quente, enchimento frio, contraluz violeta
+  const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture;
+  scene.add(new T.HemisphereLight(0xcfe0ff, 0x1a1030, .35));
+  const key = new T.DirectionalLight(0xfff2e6, 1.25); key.position.set(4, 5, 6); scene.add(key);
+  const fill = new T.DirectionalLight(0x9fbfff, .45); fill.position.set(-6, 1, 3); scene.add(fill);
+  const rim = new T.DirectionalLight(0xb48cff, .9); rim.position.set(-1, 4, -6); scene.add(rim);
   world = new T.Group(); scene.add(world);
   [stageCell, stageNucleus, stageChromosome, stageChromatin, stageNucleosome, stageHelix, stageNucleotides, stageProtein].forEach((f, i) => {
     const s = f(), root = new T.Group(); root.add(s.g); world.add(root); s.root = root; s.mats = [];
@@ -306,7 +268,28 @@ function build() {
   addEventListener('pointermove', e => { if (!drag) return; rot.ty = drag.ry + (e.clientX - drag.x) * .006; rot.tx = Math.max(-.6, Math.min(.6, drag.rx + (e.clientY - drag.y) * .004)); });
   built = true;
 }
-const rot = { x: 0, y: 0, tx: 0, ty: 0 };
+const rot = { x: 0, y: 0, tx: 0, ty: 0 }; let KS = .12;
+/* Etiquetas: cada uma ocupa um retângulo; se tocar noutra já colocada, no cartão de texto ou no índice, tenta o outro lado e senão esconde-se. */
+const rel = (el, hb) => { const r = el.getBoundingClientRect(); return { x0: r.left - hb.left - 8, y0: r.top - hb.top - 8, x1: r.right - hb.left + 8, y1: r.bottom - hb.top + 8 }; };
+const hit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+function placeLabels(W, H, list) {
+  const hb = host.getBoundingClientRect(), busy = [rel(card, hb)]; if (rail.offsetParent) busy.push(rel(rail, hb));
+  for (const l of list) {
+    if (!l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
+    let ok = false, X = 0;
+    if (l.on && l.a > .03) for (const side of l.el.classList.contains('letter') ? [0] : [0, 1]) {
+      const x0 = side ? l.x - 10 - l.w : l.x + 10, r = l.el.classList.contains('letter') ? { x0: l.x - 8, x1: l.x + 10, y0: l.y - 12, y1: l.y + 10 } : { x0: x0 - 14, x1: x0 + l.w + 4, y0: l.y - 13, y1: l.y + l.h - 9 };
+      if (r.x0 < 4 || r.x1 > W - 4 || r.y0 < 4 || r.y1 > H - 4 || busy.some(b => hit(r, b))) continue;
+      busy.push(r); ok = true; X = side; break;
+    }
+    // aparecer e desaparecer com suavidade; manter o lado escolhido enquanto se desvanece
+    l.v = (l.v || 0) + ((ok ? l.a : 0) - (l.v || 0)) * (reduce ? 1 : Math.min(1, KS * 1.6));
+    if (ok) { l.side = X; l.el.classList.toggle('left', X === 1); l.px = l.x; l.py = l.y; }
+    l.el.style.opacity = l.v < .02 ? 0 : l.v;
+    if (l.px !== undefined) l.el.style.transform = `translate(${l.side ? l.px - l.w - 20 : l.px}px,${l.py}px)`;
+  }
+}
+
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const tmp = new T.Vector3();
 
@@ -315,13 +298,15 @@ function frame() {
   const W = host.clientWidth, H = host.clientHeight, narrow = W < 760;
   if (renderer.domElement.width !== Math.round(W * renderer.getPixelRatio()) || renderer.domElement.height !== Math.round(H * renderer.getPixelRatio())) renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.position.z = 6 * Math.max(1, (narrow ? 1.05 : 1.25) / camera.aspect);
-  if (narrow) camera.setViewOffset(W, H, 0, H * .16, W, H); else camera.setViewOffset(W, H, -W * .09, 0, W, H);
+  if (narrow) camera.setViewOffset(W, H, 0, H * .21, W, H); else camera.setViewOffset(W, H, -W * .09, 0, W, H);
   camera.updateProjectionMatrix();
   const target = Math.min(TXT.length - 1, scroller.scrollTop / scroller.clientHeight);
-  sCur += (target - sCur) * (reduce ? 1 : .12); if (Math.abs(target - sCur) < 1e-4) sCur = target;
+  // suavização dependente do tempo (igual a 60 ou a 20 imagens por segundo)
+  const now = performance.now(), dt = Math.min(.1, (now - (frame.t0 || now)) / 1000); frame.t0 = now; KS = 1 - Math.exp(-dt * 7.5);
+  sCur += (target - sCur) * (reduce ? 1 : KS); if (Math.abs(target - sCur) < 1e-4) sCur = target;
   const i = Math.min(TXT.length - 1, Math.floor(sCur)), loc = sCur - i, DW = .3, d = Math.min(1, loc / DW), u = i < TXT.length - 1 ? Math.max(0, (loc - DW) / (1 - DW)) : 0, t = reduce ? 0 : performance.now() / 1000;
-  if (!reduce) rot.ty += .0009;
-  rot.x += (rot.tx - rot.x) * .08; rot.y += (rot.ty - rot.y) * .08; world.rotation.set(rot.x, rot.y, 0);
+  rot.x += (rot.tx - rot.x) * KS * .7; rot.y += (rot.ty - rot.y) * KS * .7; world.rotation.set(rot.x + Math.sin(t * .23) * .06, rot.y + Math.sin(t * .17) * .32, 0);
+  const LAB = [];
   stages.forEach((s, k) => {
     let alpha = 0, sc = 1, pos = V(0, 0, 0);
     const S = stages[i], c = S.c, gz = Math.pow(1 / c, u), e = sm(0, 1, u);
@@ -331,13 +316,14 @@ function frame() {
     if (s.root.visible) { for (const m of s.mats) m.opacity = m.userData.base * alpha; if (s.update) s.update(t, k === i ? Math.min(1, d * 1.15 + u) : k < i ? 1 : 0); }
     const la = k === i ? alpha * (1 - sm(0, .15, u)) : sm(.85, 1, u) * alpha;
     s.labels.forEach(l => {
-      if (la < .03) { l.el.style.opacity = 0; return; }
+      l.on = false; if (la < .03) { l.el.style.opacity = 0; return; }
       if (l.obj) l.obj.getWorldPosition(tmp); else tmp.copy(l.pos).applyMatrix4(s.g.matrixWorld);
       if (l.off) tmp.add(l.off);
-      tmp.project(camera); const x = (tmp.x * .5 + .5) * W, y = (-tmp.y * .5 + .5) * H;
-      l.el.style.opacity = tmp.z < 1 ? la : 0; l.el.style.transform = `translate(${x}px,${y}px)`;
+      tmp.project(camera); l.x = (tmp.x * .5 + .5) * W; l.y = (-tmp.y * .5 + .5) * H; l.a = la; l.on = tmp.z < 1;
+      LAB.push(l);
     });
   });
+  placeLabels(W, H, LAB);
   renderer.render(scene, camera);
   const si = Math.min(TXT.length - 1, u > .5 ? i + 1 : i);
   if (si !== last) {
@@ -346,7 +332,15 @@ function frame() {
   }
 }
 return {
-  init(el) { host = el.querySelector('.stage3'); labelsEl = el.querySelector('.labels3'); card = el.querySelector('#tcard'); rail = el.querySelector('#rail'); scroller = el; if (!built) build(); },
+  async init(el) {
+    host = el.querySelector('.stage3'); labelsEl = el.querySelector('.labels3'); card = el.querySelector('#tcard'); rail = el.querySelector('#rail'); scroller = el;
+    if (built) return;
+    // modelos do Blender: ~0,7 MB no total, com progresso real
+    const names = ['cell', 'nucleosome', 'dna_helix'], got = {}, tot = {}, bar = () => { const g = names.reduce((s, n) => s + (got[n] || 0), 0), t = names.reduce((s, n) => s + (tot[n] || 250e3), 0); const i = card.querySelector('.prog i'); if (i) i.style.width = Math.max(4, g / t * 100) + '%'; };
+    const ld = new T.GLTFLoader(); ld.setMeshoptDecoder(window.MeshoptDecoder);
+    await Promise.all(names.map(n => new Promise((ok, ko) => ld.load('assets/3d/' + n + '.glb', r => { GLB[n] = r; ok(); }, e => { got[n] = e.loaded; if (e.total) tot[n] = e.total; bar(); }, ko))));
+    build();
+  },
   frame
 };
 })();
